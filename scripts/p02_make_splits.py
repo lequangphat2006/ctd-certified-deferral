@@ -31,9 +31,11 @@ def get_goemotions():
                 texts.append(txt)
                 labels.append(labs[0])
                 ids.append(f"ge_{split}_{i}")
+                
     return {
-        "train_pool": {"texts": texts[:7000], "labels": labels[:7000], "ids": ids[:7000]},
-        "test_pool": {"texts": texts[7000:10000], "labels": labels[7000:10000], "ids": ids[7000:10000]}
+        "holdout_pool": {"texts": texts[:7000], "labels": labels[:7000], "ids": ids[:7000]},
+        "train_pool": {"texts": texts[7000:], "labels": labels[7000:], "ids": ids[7000:]},
+        "test_pool": {"texts": texts[-3000:], "labels": labels[-3000:], "ids": ids[-3000:]}
     }
 
 def get_newsgroups20():
@@ -83,8 +85,12 @@ def main():
     
     print("--- Processing GoEmotions ---")
     ge = get_goemotions()
-    ge_splits = split_pool(ge["train_pool"], {"D_w": 2000, "D_grid": 2000, "D_cert": 3000})
+    ge_splits = split_pool(ge["holdout_pool"], {"D_w": 2000, "D_grid": 2000, "D_cert": 3000})
+    n_train = len(ge["train_pool"]["ids"])
+    n_val = int(n_train * 0.08)
+    ge_splits.update(split_pool(ge["train_pool"], {"Train": n_train - n_val, "Train_val": n_val}))
     ge_splits.update(split_pool(ge["test_pool"], {"U_pool": 1000, "Eval": 2000}))
+    
     os.makedirs(os.path.join(output_dir, "goemotions"), exist_ok=True)
     with open(os.path.join(output_dir, "goemotions", "split_ids.json"), "w") as f:
         json.dump(ge_splits, f, indent=1)
