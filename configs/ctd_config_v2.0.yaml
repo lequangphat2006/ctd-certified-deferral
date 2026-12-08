@@ -1,0 +1,285 @@
+# ctd_config_v2.0.yaml
+# Certified Three-Way Deferral under Estimated Label Shift (CTD)
+# Consolidated configuration, version 2.0 (DRAFT-FROZEN: Eval-pool has not been opened).
+# Supersedes ctd_config_v1.0 (2026-12-04). When this file and docs/SPEC.md disagree, fix the disagreement
+# and record it in AMENDMENTS.md. Tiers: [T0] hard, [T1] soft (choose on Train_val / D_grid), [T2] free.
+#
+# STATUS OF ITEMS MARKED "PENDING": decided in principle, value to be locked in a numbered amendment
+# BEFORE the Eval-pool is opened (see AMENDMENTS.md, "Planned amendments").
+
+meta:
+  config_version: "2.0"
+  status: draft_frozen                # becomes `frozen` when git tag v2.0 is created (P0.8)
+  frozen_date: null                   # set at P0.8
+  master_seed: 20261204               # [T0]
+  replicate_base_seed: 1000           # [T0]
+  eval_pool_opened: false             # set true on first contact with any Eval-pool, then record it
+
+change_control:
+  tier0: [datasets, splits, seeds, cost_matrices, loss, human_model_primary, delta, endpoints, baselines,
+          theta_selection_rule, statistics, eps_hat_procedure, r_star_rule]
+  tier1: [training_hparams, policy_grid_density, bootstrap_B, replicates_R, calibration_choice, tau_grid]
+  tier2: [logging, plotting, infra, speed_optimizations]
+  rule_tier0: "change only before the Eval-pool is opened; write an amendment; rerun everything downstream"
+  rule_tier1: "choose on Train_val or D_grid, never on the Eval-pool; write an amendment"
+  bugfix: "always allowed; rerun every affected result; record it"
+
+# ------------------------------------------------------------------------------ DATA
+datasets:                             # [T0]
+  banking77:
+    role: secondary                   # Phase 0: K=77 structurally not certifiable with Certificate A (A-005)
+    K: 77
+    source: official_train            # 10,003
+    target: official_test             # 3,080
+    split: {train: 5500, train_val: 500, holdout_src: 4003, d_w: 1000, d_grid: 1000, d_cert: 2003,
+            u_pool: 1000, eval_pool: 2080}
+    max_len: 64
+    cost_matrices: [C0, C1_rho3, C2_rho10]
+    high_risk_H: [compromised_card, lost_or_stolen_card, lost_or_stolen_phone, card_payment_not_recognised,
+                  cash_withdrawal_not_recognised, direct_debit_payment_not_recognised, card_swallowed,
+                  transaction_charged_twice]
+    assert_labels_exist: true         # P0.1 must confirm every name exists; otherwise write an amendment
+  goemotions:
+    variants: [k28, k7_ekman]         # K=7 is a merge of K=28; one shared split
+    single_label_only: true
+    split: {holdout_src: 7000, d_w: 2000, d_grid: 2000, d_cert: 3000, train_val_fraction: 0.08, u_eval_ratio: "1:2"}
+    max_len: 64
+    cost_matrices: [C0, C1_rho3, C2_rho10]
+    cost_groups: dataset_sentiment_mapping
+    high_risk_H: {k7_ekman: [anger, disgust, fear, sadness], k28: negative_sentiment_classes}
+    role: {k7_ekman: primary, k28: secondary_expected_no_go}      # prediction to be checked at P0.7
+  newsgroups20:
+    K: 20
+    variant: bydate
+    remove: [headers, footers, quotes]
+    split: {train: 7700, train_val: 800, holdout_src: 2814, d_w: 800, d_grid: 800, d_cert: 1214,
+            u_pool: 2500, eval_pool: 5032}
+    max_len: 256
+    cost_matrices: [C0, C_hier, C2_hier]
+    hierarchy_groups: [comp, rec, sci, forsale, politics, religion]   # 6 parent groups
+    high_risk_H: [talk.politics.guns, talk.politics.mideast, talk.politics.misc, talk.religion.misc,
+                  alt.atheism, soc.religion.christian]
+    role: secondary_expected_no_go    # K=20 sits in the intermediate regime; check at P0.7
+  ham10000_bcn20000:                  # out-of-domain, dermoscopy images (v2.0)
+    K: 7                              # SCC of ISIC 2019 dropped (absent at the source); record as a limitation
+    group_by: lesion_id               # several images per lesion: group-aware splits are mandatory
+    source: ham10000                  # 10,015 images; counts confirmed at P0.1b
+    target: isic2019_bcn20000_only    # exclude images that originate from HAM10000
+    high_risk_H: [mel, bcc, akiec]
+    cost_matrices: [C0, C1_rho3, C2_rho10]
+    scenarios: [S1_semi_synthetic, S4_natural_site_shift]
+    seeds: 8
+    license_check: required           # non-commercial terms; verify at P0.1b
+    role: primary
+  cifar100:                           # optional (v2.0)
+    K: 100
+    split: {train: 38000, train_val: 2000, holdout_src: 10000, d_w: 2500, d_grid: 2500, d_cert: 5000,
+            u_pool: 2000, eval_pool: 8000}
+    cost_matrices: [C0, C_hier, C2_hier]
+    high_risk_H_proxy: [large_carnivores, reptiles]   # proxy for asymmetric cost, not a real application
+    seeds: 5
+    role: secondary_optional
+
+dedup:                                # [T0]
+  method: tfidf_char_cosine
+  threshold: 0.95
+  analyzer: char                      # implementation choice; record the final values at P0.1
+  ngram_range: [3, 5]
+  normalize: lowercase_strip_punctuation_collapse_whitespace   # without it a trailing '!' drops cosine below 0.95
+  group: connected_components
+  split_strategy: StratifiedGroupKFold
+  warn_group_fraction: 0.01           # [T1]
+  check_u_vs_eval_overlap: true       # U-pool and Eval-pool both come from the official test set
+
+# ----------------------------------------------------------------------------- MODELS
+models:
+  deberta_v3_base: {hf_name: microsoft/deberta-v3-base, role: primary, seeds: [0,1,2,3,4,5,6,7,8,9], lr: 2.0e-5}
+  roberta_base: {hf_name: roberta-base, role: primary_second, seeds: [0,1,2,3,4], lr: 2.0e-5,
+                 note: "Wilcoxon exact two-sided p >= 0.0625 with 5 seeds: raise to 10 seeds (B77, GE-7) if GPU hours allow"}
+  modernbert_base: {hf_name: answerdotai/ModernBERT-base, role: optional_if_gpu_hours_left, seeds: [0,1,2], lr: 5.0e-5}
+  vit_b16: {name: timm/vit_base_patch16_224_augreg_in21k, resolution: 224, precision: fp16_amp,
+            seeds: {ham10000_bcn20000: 8, cifar100: 5}}
+
+training:                             # [T1]
+  epochs: {banking77: 8, goemotions: 4, newsgroups20: 5, ham10000_bcn20000: 10, cifar100: 5}
+  batch_size: 32
+  warmup_ratio: 0.1
+  weight_decay: 0.01
+  lr_schedule: linear
+  precision: fp16_amp                 # if NaN: fp32 and record
+  checkpoint_selection: val_nll_on_train_val
+  early_stopping_patience: 2
+  lr_probe: {values: [1.0e-5, 2.0e-5, 3.0e-5], seeds: 1, criterion: train_val_nll}
+  save: [logits_src, y_src, ids_src, group_src, logits_tgt, y_tgt, ids_tgt, meta_json]
+
+# ----------------------------------------------------------------- CALIBRATION AND SHIFT
+calibration:                          # [T1]
+  methods: [temperature_scaling, bcts]
+  bcts_l2_bias: 1.0e-2
+  selection: cv5_nll_on_d_w
+
+shift_estimation:
+  primary: mlls_with_calibration      # [T0]
+  control: bbse                       # [T0]
+  ablation: [rlls_or_ridge]           # A5 only
+  normalize: "sum_y P_cal(y) * w_hat(y) = 1"
+  uses_d_cert: false                  # [T0] must stay false
+  u_sampling: with_replacement_from_u_pool          # [T0] (C-06)
+  u_quota_cap_per_class: 3.0                         # NOT applied in the Phase 0 synthetic demo; sensitivity analysis only
+  eps_hat:                            # [T0] procedure (A-004)
+    method: cluster_bootstrap_original_u_pool        # resample distinct pool members, keep multiplicities
+    bootstrap_source: original_u_pool
+    B: 500                            # [T1]; the Phase 0 demo used 100
+    percentile: "1 - delta_eps"
+    multiplier:                       # PENDING (planned amendment A-006): calibrated per K on D_grid-based semi-synthetic runs
+      rule: "m = max(1, quantile_0.96(eps_true / eps_hat_cluster))"
+      calibrate_on: [d_grid_real_logits]             # never on the Eval-pool
+      scenario_grid: [tvd, shape, K, cost]           # take the maximum over the whole grid
+      status: pending
+
+# -------------------------------------------------------------------------------- POLICY
+policy:
+  score:
+    form: "(1 - p_tilde(y'|x)) / g(y') + lambda * R(y'|x)"
+    g: "1 + c(y')"
+    c: "max_z Lbar(y', z)"            # cost of missing candidate class y'
+    R: "sum_y p_tilde(y|x) * Lbar(y, y')"
+    posterior: prior_corrected        # p_tilde proportional to p_hat * w_hat_tau
+    ablation_posterior: source_p_hat
+  regimes: {auto: "|C|==1", shortlist: "2<=|C|<=k_max", defer: "|C|==0 or |C|>k_max"}
+  loss:
+    cost_normalization: "Lbar = L / max(L)"
+    auto: "Lbar(y, yhat)"
+    shortlist: "c_s + [1{y not in C} + eps_s * 1{y in C}] * Lbar(y, yhat_s)"
+    yhat_s: "argmax_{y' in C} p_tilde(y'|x)"
+    defer: "c_d + eps_d * Lbar_h(y)"
+    Lbar_h: "mean_{y' != y} Lbar(y, y')"
+    B: "1 + c_s"
+  human_model_primary: {c_d: 0.2, c_s: 0.1, eps_s: 0.0, eps_d: 0.0}      # [T0]; c_d is NOT tuned per dataset
+  human_model_sensitivity: {c_d: [0.1, 0.3], c_s_ratio: [0.25], eps_s: [0.1], eps_d: [0.05]}
+  grid:                               # [T1] density; [T0] ranges
+    lambda: [0.0, 0.25, 0.5, 1.0, 2.0]
+    k_max: {default: [3, 5, 10], k7: [2, 3, 4]}
+    q_points: 40
+    q_alpha_range: [0.01, 0.5]
+    q_alpha_spacing: geometric
+    tau: [2, 3, 5, 10, 20]            # Phase 0 demo used [3, 10]
+  max_w_allowed: 20
+
+cost_matrices:                        # [T0]
+  C0: {off_diagonal: 1.0}
+  C1_rho3: {ordinary: 1.0, miss_high_risk: 3.0, false_alarm_high_risk: 0.5}
+  C2_rho10: {ordinary: 1.0, miss_high_risk: 10.0, false_alarm_high_risk: 0.5}
+  C_hier: {same_parent: 0.25, different_parent: 1.0}
+  C2_hier: {base: C_hier, miss_high_risk_multiplier: 10.0, false_alarm_high_risk: 0.5}
+  note: "after building L, normalise Lbar = L / max(L). Because c_d is fixed, ordinary errors become cheap under C2; comparisons across cost matrices are not like-for-like (see docs/PHASE0_FINDINGS.md)."
+
+# ----------------------------------------------------------------------- CERTIFICATION
+certification:                        # [T0]
+  delta: 0.10
+  delta_s: 0.04
+  delta_m: 0.02
+  delta_eps: 0.04                     # delta_s + delta_m + delta_eps = delta
+  concentration_bound: [empirical_bernstein_maurer_pontil, wsr_betting]   # choose the lower-NC one on D_grid; tie -> EB
+  concentration_ablation: [hoeffding]
+  Z: "w_hat_tau(y) * loss"            # range [0, tau * B]
+  budget: "r_prime_j = r_star - B * beta_tau - kappa_hat_j * eps_hat * m"
+  beta_tau: "sum_y P_hat_cal(y) * max(w_hat(y) - tau, 0)"
+  kappa_hat: "min(B/2, 0.5 * (max_y(mhat_y + h_y) - min_y(mhat_y - h_y)))"
+  h_y: "B * sqrt(ln(2K / delta_m) / (2 * n_y))"       # n_y = D_cert count of class y; h_y = B when n_y = 0
+  testing: fixed_sequence
+  order_by: "estimated_weighted_risk_on_d_grid ascending"
+  selection_stage: d_grid_select_then_d_cert_certify
+  theta_hat: "argmin defer_rate among certified"
+  param_selection: "run the same certification on D_grid; pick the lowest defer rate; tie -> smaller lambda, then smaller tau"
+  r_star:
+    reference: "R_oracle = risk of Bayes plug-in with the true w on D_grid"
+    primary_multipliers: [1.5, 2.0]
+    sensitivity_multipliers: [1.2]
+    drop_if: "r_star >= c_d"
+    fallback_rule: {formula: "R_oracle + gamma * (c_d - R_oracle)", gamma: [0.25, 0.5],
+                    use_if_dropped_cells_fraction_above: 0.333, decided_on: d_grid, status: pending_lock}
+  certification_B:                    # reference certificate, finite-sample, no bootstrap
+    enabled_if: "K <= 20"
+    delta_split: {C: 0.03, mu: 0.03, M: 0.04}
+    concentration: weissman_l1
+    solver: linear_program
+  not_certifiable_output: NC          # reported separately; not a violation (C-08)
+
+# ------------------------------------------------------------------------------ SHIFT
+scenarios:                            # [T0] main matrix; [T1] replicates
+  replicates_R: 100
+  primary:
+    S0: {tvd: 0.0}
+    S1: {tvd: [0.2, 0.4], shape: [random, tail_boost], n_target: [1000]}
+    S2: {dataset: newsgroups20, natural: true}
+    S4: {dataset: ham10000_bcn20000, natural_site_shift: true, note: "label + covariate shift: stress test of assumption A1"}
+  sensitivity:
+    S1: {tvd: [0.1, 0.3], n_target: [200, 3000]}
+    S3: {base: S1, noise: [typos, word_swap], strengths: [0.05, 0.1, 0.2]}
+  target_prior: "pi_t = (1 - eta) * P_cal + eta * nu; eta chosen so that TVD hits the target (exact: TV is linear in eta)"
+  nu: {random: dirichlet_ones, tail_boost: concentrated_on_high_risk_classes}
+  true_risk: "sum_y pi_t(y) * mean_{i in Eval, y_i=y} loss_i"
+  weight_variants: [oracle_w, w_hat_mlls, w_hat_bbse, w_equal_1]
+
+# --------------------------------------------------------------------------- BASELINES
+baselines:                            # [T0]
+  variants: [naive, certified, oracle_w]
+  list:
+    - msp_two_regime
+    - lac
+    - raps
+    - weighted_cp_no_cost
+    - bayes_plug_in_three_way_prior_corrected
+    - mondrian_cp
+    - cost_sensitive_lac              # v2.0
+    - ltt_weighted                    # v2.0: Learn-then-Test on the same theta grid (closest competitor)
+    - crc_weighted                    # v2.0: conformal risk control with weights
+    - sgr_selective                   # v2.0: selective guaranteed risk, two regimes
+    - l2d_logits                      # v2.0: learning-to-defer head on frozen logits
+  excluded: {rcps: "loss is not monotone in the parameter"}
+  e2_comparator_rule: best_certified_on_d_grid        # never chosen on the Eval-pool
+
+# ------------------------------------------------------------------ METRICS / STATISTICS
+endpoints:                            # [T0] pre-registered
+  E1: {name: violation_rate, unit: model_seed, aggregate: mean_over_seeds_of_violation_among_certified,
+       ci: bootstrap_over_seeds, pooled_ci_forbidden: true,
+       violation_rules: [point, liberal_minus_1.96se, conservative_plus_1.96se]}
+  E2: {name: defer_rate_at_fixed_r_star, test: wilcoxon_exact_paired_by_seed, effect_size: hodges_lehmann,
+       nc_rule_primary: both_certified_in_at_least_half_of_replicates,
+       nc_rule_sensitivity: impute_defer_rate_1, report_columns: [n_pairs, nc_rate_each],
+       min_seeds_for_inference: 8}
+  E3: {name: high_risk_miss_rate}
+  multiplicity: {method: holm, family: [E1, E2, E3], scope: per_dataset_per_model_family}
+  secondary: [empirical_coverage, mean_shortlist_size, regime_rates, nc_rate, w_hat_error, event_E_rate, ece,
+              cost_defer_curve]
+ablations: [A1_score, A2_structure, A3_shift_handling, A4_tau, A5_estimator, A6_bound, A7_eps_hat,
+            A8_human_params, A9_calibration, A10_kappa]
+factorial_2cubed: {dataset: ham10000_bcn20000_or_goemotions7, factors: [A1_score, A2_structure, A3_shift_handling]}
+ci: {block_bootstrap_over: model_seed, level: 0.95}
+unit_of_analysis: model_seed
+synthetic_validity:                   # primary evidence for coverage (independent trials)
+  K: [7, 20, 77]
+  n_U: [200, 1000, 3000]
+  n_cert: [1000, 2000, 3000]
+  trials_per_cell: 5000
+  covariate_shift_gamma: [0.0, 0.1, 0.3]
+  ci: clopper_pearson
+
+# ---------------------------------------------------------------------------- COMPUTE
+compute:
+  training: {platform: kaggle, gpus: "2x T4", estimated_gpu_hours_max: 40, note: "re-measure at P0.3"}
+  policy: {platform: cpu, estimated_cpu_hours: "20-60 (re-measure at P0.5)"}
+  phase0_gate:
+    scope: per_dataset
+    cell: {tvd: 0.2, n_target: 1000, r_star: "primary rule (locked at P0.7 on D_grid)"}
+    go_if_certifiable_cell_fraction_at_least: 0.6667
+    narrow_if_between: [0.3333, 0.6667]
+    no_go_if_below: 0.3333
+    certifiable_cell_definition: "certified in at least 50% of replicates"
+    p07_uses_eval_pool: false         # P0.7 reports NC only; violation checks need R_true and belong to Phase 2
+
+unit_tests_required: [loss_bounds, unbiased_Z_with_true_w, eb_coverage_mc, tvd_generator, split_disjointness,
+                      order_depends_only_on_d_grid, dcert_change_keeps_selection, lemma_numeric_check,
+                      synthetic_end_to_end, kappa_hat_coverage_mc, cert_B_lp_feasibility, cert_B_coverage_mc,
+                      ltt_baseline_matches_reference, lesion_group_disjointness]

@@ -1,0 +1,16 @@
+{
+ "S1_loss_bounds": true,
+ "S2_tvd_generator": true,
+ "S2_max_tvd_err": 1.1102230246251565e-16,
+ "S2_max_w": 5.375944247431939,
+ "S3_order_invariant_to_Dcert": true,
+ "S4_unbiased_Z": true,
+ "S4_detail": {
+  "meanZ": 0.06897761045556264,
+  "R_true": 0.0677644307870757,
+  "se": 0.0003370414437413365
+ },
+ "acc_K7": 0.8175,
+ "acc_K77": 0.87025,
+ "ALL_GREEN": true
+}

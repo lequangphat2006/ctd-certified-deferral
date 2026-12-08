@@ -1,0 +1,38 @@
+{
+ "C0": {
+  "K": 14,
+  "reps": 40,
+  "nc_adapt": 0.925,
+  "nc_oracle": 0.0,
+  "median_R_oracle": 0.06751657489222967,
+  "median_r_star": 0.13375828744611484,
+  "oracle_certified_median_true_defer_rate": 0.0003580802550656924,
+  "oracle_certified_median_sdZ": 0.28319413324524223,
+  "oracle_certified_median_meanZ": 0.09484225505231159,
+  "oracle_certified_median_EB_excess": 0.02467166575719329
+ },
+ "C1": {
+  "K": 14,
+  "reps": 40,
+  "nc_adapt": 0.07499999999999996,
+  "nc_oracle": 0.0,
+  "median_R_oracle": 0.04333950592032644,
+  "median_r_star": 0.12166975296016322,
+  "oracle_certified_median_true_defer_rate": 0.004931768923270334,
+  "oracle_certified_median_sdZ": 0.11790211087266661,
+  "oracle_certified_median_meanZ": 0.05225889408788506,
+  "oracle_certified_median_EB_excess": 0.016065318359666608
+ },
+ "C2": {
+  "K": 14,
+  "reps": 40,
+  "nc_adapt": 0.025000000000000022,
+  "nc_oracle": 0.0,
+  "median_R_oracle": 0.015856442571510643,
+  "median_r_star": 0.10792822128575533,
+  "oracle_certified_median_true_defer_rate": 0.022468306935973466,
+  "oracle_certified_median_sdZ": 0.06287286473332428,
+  "oracle_certified_median_meanZ": 0.02731407428538223,
+  "oracle_certified_median_EB_excess": 0.013336448585378158
+ }
+}

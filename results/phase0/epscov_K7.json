@@ -1,0 +1,10 @@
+{
+ "world": "K7",
+ "reps": 200,
+ "cover_row": 0.76,
+ "cover_cluster": 0.965,
+ "median_ratio_row": 1.233685105463418,
+ "median_ratio_cluster": 1.7442736449867973,
+ "multiplier_for_96_cover_cluster": 0.9523719067110801,
+ "multiplier_for_96_cover_row": 1.4438230160271173
+}

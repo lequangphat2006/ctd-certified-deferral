@@ -1,0 +1,5 @@
+{
+ "trials": 200000,
+ "violations": 0,
+ "worst_negative_gap": 4.440892098500626e-16
+}

@@ -1,0 +1,10 @@
+{
+ "world": "K77",
+ "reps": 60,
+ "cover_row": 0.0,
+ "cover_cluster": 0.65,
+ "median_ratio_row": 0.6989585510400995,
+ "median_ratio_cluster": 1.0519094195475933,
+ "multiplier_for_96_cover_cluster": 1.2065868182391652,
+ "multiplier_for_96_cover_row": 1.779899454590766
+}

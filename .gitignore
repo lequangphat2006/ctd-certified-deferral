@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Caches
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# Data (large, licenced)
+data/raw/
+data/processed/
+
+# Logits (large, regenerable)
+logits/**/*.npz
+logits/**/*.npy
+
+# Regenerated experiment outputs
+# (the committed evidence lives in results/phase0 and results/phase0_pre_A004)
+results/phase0_rerun/
+results/raw/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs and temp
+*.log
+*.tmp
+
+# Secrets
+.env
