@@ -29,7 +29,8 @@ def run_p07(logits_path, cost_matrices=["C0", "C1", "C2"]):
     logits_src, y_src, ids_src = data["logits_src"], data["y_src"], data["ids_src"]
     logits_tgt, y_tgt = data["logits_tgt"], data["y_tgt"]
     
-    with open(f"splits/banking77/split_ids.json") as f:
+    dataset_name = "goemotions" if "goemotions" in logits_path else "banking77"
+    with open(f"splits/{dataset_name}/split_ids.json") as f:
         splits = json.load(f)
         
     idx_dw = [i for i, id_str in enumerate(ids_src) if id_str in splits["D_w"]]
@@ -47,10 +48,9 @@ def run_p07(logits_path, cost_matrices=["C0", "C1", "C2"]):
     
     y_dgrid, y_dcert = y_src[idx_dgrid], y_src[idx_dcert]
     K = P_dw.shape[1]
-    H = np.arange(8) # Tạm dùng 8 class đầu làm high-risk
+    H = np.arange(4) if dataset_name == "goemotions" else np.arange(8)
     
     Pcal = P_dw.mean(0)
-    w_hat = P.mlls(P_utgt, Pcal)
     
     for cost in cost_matrices:
         print(f"\n--- Cost Matrix: {cost} ---")
@@ -61,27 +61,56 @@ def run_p07(logits_path, cost_matrices=["C0", "C1", "C2"]):
             pi_t = P.target_prior(Pcal, tvd, "random", H, rng)
             w_true = pi_t / Pcal
             
-            # 1. Tính R_oracle (dùng Bayes plug-in với w thật)
+            # 1. Lấy mẫu lại U_pool (GIẢ LẬP U-POOL LỚN 5000 MẪU)
+            U_POOL_SIZE = 5000  # Tăng từ 1000 lên 5000 để thấy phép màu
+            u_indices = []
+            for c in range(K):
+                idx_c = np.where(y_tgt == c)[0]
+                n_c = int(pi_t[c] * U_POOL_SIZE)
+                if len(idx_c) > 0 and n_c > 0:
+                    chosen = rng.choice(idx_c, size=n_c, replace=True) # Lấy có hoàn lại
+                    u_indices.extend(chosen)
+            u_indices = np.array(u_indices)
+            if len(u_indices) == 0:
+                continue
+                
+            P_utgt_shifted = P_utgt[u_indices]
+            
+            # 2. Ước lượng w_hat trên U_pool đã bị shift
+            w_hat = P.mlls(P_utgt_shifted, Pcal)
+            
+            # 3. Tính R_oracle và r*
             Pt_o = P.norm_rows(P_dgrid * w_true)
             ell = P.bayes_realized_loss(Pt_o, Lbar, y_dgrid, kmax=5)
             R_or = float((w_true[y_dgrid] * ell).mean())
-            r_star = R_or + 0.5 * (0.2 - R_or) # Quy tắc gamma=0.5
+            # Quy tắc dự phòng theo SPEC.md (A-007): r* = R_oracle + gamma * (c_d - R_oracle)
+            r_star = R_or + 0.5 * (0.2 - R_or)
             
-            # 2. Ước lượng eps_hat bằng row bootstrap (nhanh)
-            eps_hat = P.eps_boot(P_dw, P_utgt, Pcal, w_hat, n_boot=50, delta_eps=0.04, rng=rng)
+            eps_true = float(np.abs(Pcal * w_hat - pi_t).sum())
             
-            print(f"  TVD {tvd:.1f} | R_oracle: {R_or:.4f} | r*: {r_star:.4f} | eps_hat: {eps_hat:.4f}")
+            # 4. Tính eps_hat trên U_pool đã bị shift
+            eps_hat = P.eps_boot(P_dw, P_utgt_shifted, Pcal, w_hat, n_boot=50, delta_eps=0.04, rng=rng)
             
-            # 3. Chạy chứng nhận
+            print(f"  TVD {tvd:.1f} | R_oracle: {R_or:.4f} | r*: {r_star:.4f} | eps_true: {eps_true:.4f} | eps_hat: {eps_hat:.4f}")
+            
+            if r_star >= 0.2:
+                print("    -> DROPPED (r* >= c_d)")
+                continue
+                
             res = P.run_cert(P_dgrid, y_dgrid, P_dcert, y_dcert, w_hat, Pcal, eps_hat, "adapt", Lbar, r_star, kmax=5, K=K)
             
             nc_status = "CERTIFIED" if res["certified"] else "NOT CERTIFIABLE (NC)"
             print(f"    -> {nc_status}")
             if res["certified"]:
-                print(f"       Selected (tau, lam) = {res['sel']}, Defer rate = {res['drate'].min():.4f}")
-
+                # Lấy defer rate từ cấu hình đã chọn (res['q'] là ngưỡng q tốt nhất)
+                # Dùng chính mảng defer trong kết quả trả về (nếu có) hoặc tính lại
+                defer_rate = res.get('defer_rate', None)
+                if defer_rate is None:
+                    print(f"       Selected (tau, lam) = {res['sel']}")
+                else:
+                    print(f"       Selected (tau, lam) = {res['sel']}, Defer rate = {defer_rate:.4f}")
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--logits", type=str, default="logits/banking77/deberta-v3-base/seed0.npz")
+    parser.add_argument("--logits", type=str, default="logits/goemotions/deberta-v3-base/seed0.npz")
     args = parser.parse_args()
     run_p07(args.logits)
