@@ -1,4 +1,5 @@
 # CTD: Certified Three-Way Deferral under Estimated Label Shift
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24962942.svg)](https://doi.org/10.5281/zenodo.24962942)
 
 A research repository for a cost-sensitive **Auto / Shortlist / Defer** policy whose deployment risk is **certified with
 finite-sample guarantees** when the label distribution has shifted and is only known through a small unlabeled sample.
