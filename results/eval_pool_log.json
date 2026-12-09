@@ -1,0 +1,28 @@
+[
+ {
+  "opened_utc": "2026-12-09T06:04:51Z",
+  "script": "p2_baseline_comparison.py",
+  "args": {
+   "open_eval_pool": true,
+   "again": false,
+   "rule": "gamma0.5",
+   "logits_dir": "C:\\Users\\lequa\\Desktop\\ctd-certified-deferral\\logits\\goemotions\\deberta-v3-base",
+   "splits": "C:\\Users\\lequa\\Desktop\\ctd-certified-deferral\\splits",
+   "u_size": 1000,
+   "n_boot": 500,
+   "eps_mult": 1.0,
+   "tvds": [
+    0.0,
+    0.2,
+    0.4
+   ],
+   "shapes": [
+    "random",
+    "tail_boost"
+   ],
+   "out": "C:\\Users\\lequa\\Desktop\\ctd-certified-deferral\\results\\phase2"
+  },
+  "status": "pilot_exploratory",
+  "note": "seed 0 only, all NC; declared pilot by A-011; not the official opening"
+ }
+]

@@ -1,5 +1,7 @@
 # Research proposal: Certified Three-Way Deferral under Estimated Label Shift (CTD)
 
+> Status note 2026-12-09: all real-data results obtained before this date are void (leaky splits, mismatched logits; see AMENDMENTS.md A-006). Statements below about real data are plans, not findings.
+
 Status: v2.0 draft, revised after Phase 0 (synthetic gate). Eval-pool not opened.
 Companion documents: `SPEC.md` (frozen protocol), `PHASE0_PREREG.md`, `PHASE0_FINDINGS.md`, `../AMENDMENTS.md`.
 
@@ -102,7 +104,7 @@ credible core regime. **What we may not claim:** anything about real classifiers
 | HAM10000 -> BCN20000 (ISIC 2019) | 7 | Primary, out of domain | lesion-grouped splits; (a) semi-synthetic label shift, (b) natural site shift as a stress test of A1; H = mel, bcc, akiec; check licence |
 | 20 Newsgroups (bydate) | 20 | Secondary | hierarchy cost C_hier; natural shift S2; intermediate regime |
 | GoEmotions K=28 | 28 | Secondary | prediction: mostly NC at U = 1,000; test with NC rate only |
-| Banking77 | 77 | Secondary, negative-result | sparse U-pool; grouping variant only if A-008 is recorded |
+| Banking77 | 77 | Secondary, negative-result | sparse U-pool; grouping variant only if A-010 is recorded |
 | CIFAR-100 | 100 | Optional | hierarchical cost; proxy H |
 
 Models: DeBERTa-v3-base (10 seeds), RoBERTa-base (5, raise to 10 where Wilcoxon needs it), ViT-B/16 (8 seeds for HAM,
@@ -125,7 +127,7 @@ shift handling, tau, estimator, bound, eps_hat, human parameters, calibration, k
 | P0.1-P0.2 | data manifests, split ids, near-duplicate groups, label checks, licences | all H names exist; no duplicate group across sets |
 | P0.3-P0.5 | GPU timing, one-seed training, core library and tests | tests green; certification time measured |
 | P0.6c | large synthetic validity study (K in {7, 20, 77}, >= 5,000 independent trials per cell, covariate-shift stress) | violation <= delta at gamma = 0 |
-| P0.7 | feasibility on real logits, **NC rate only, Eval-pool untouched**; calibrate the eps_hat multiplier and lock the r* rule (A-006, A-007) | per-dataset GO / NARROW / NO-GO |
+| P0.7 | feasibility on real logits, **NC rate only, Eval-pool untouched**; calibrate the eps_hat multiplier and lock the r* rule (A-007, A-008) | per-dataset GO / NARROW / NO-GO |
 | P0.8 | literature check, preregistration, git tag v2.0 | tag exists before the Eval-pool is touched |
 | Phases 1-4 | training, certification matrix, ablations, writing | as in `SPEC.md` |
 

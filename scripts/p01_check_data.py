@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
-"""
-P0.1 data checks (NOT executed in the authoring environment, which has no HuggingFace access;
-only `near_duplicate_groups` is covered by unit tests).
+r"""
+P0.1 data checks. Needs internet (HuggingFace `datasets`, scikit-learn downloads 20 Newsgroups).
+`near_duplicate_groups` (also used by p02_make_splits.py) is covered by unit tests.
 
+WINDOWS (PowerShell, from the repo root, venv active; `pip install datasets` first):
+    python scripts\p01_check_data.py --datasets goemotions banking77 --out data\manifests\data_manifest.json
+  The manifest is written as UTF-8. The first run downloads the data; GoEmotions near-duplicate detection takes a few minutes.
+LINUX / KAGGLE:
     python scripts/p01_check_data.py --datasets banking77 goemotions newsgroups20 --out data/manifests/data_manifest.json
 
 Checks:
@@ -132,7 +136,8 @@ def main():
         print("checking", name, flush=True)
         manifest[name] = CHECKS[name]()
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
-    json.dump(manifest, open(a.out, "w"), indent=1)
+    with open(a.out, "w", encoding="utf-8") as fh:
+        json.dump(manifest, fh, indent=1)
     print("wrote", a.out)
     bad = [k for k, v in manifest.items() if v.get("ok") is False]
     if bad:

@@ -23,17 +23,22 @@ count), Eval-pool (true risk, Phase 2 only). All sets are pairwise disjoint and 
 | Dataset | K | Train / Train_val | D_w / D_grid / D_cert | U-pool / Eval-pool |
 |---|---|---|---|---|
 | Banking77 | 77 | 5,500 / 500 | 1,000 / 1,000 / 2,003 | 1,000 / 2,080 |
-| GoEmotions single-label (K=28 and 7) | 28, 7 | rest / 8% | 2,000 / 2,000 / 3,000 | test split 1 : 2 |
+| GoEmotions single-label (K=7 Ekman; K=28 secondary) | 7, 28 | rest of train+val after D_*, 8% of it as Train_val | 2,000 / 2,000 / 3,000 (official train+validation) | U 1,000 / Eval 2,000 (+ U_ext about 1,590) from the official test only |
 | 20 Newsgroups (bydate, no headers/footers/quotes) | 20 | 7,700 / 800 | 800 / 800 / 1,214 | 2,500 / 5,032 |
 | HAM10000 -> BCN20000 | 7 | about 6,000 / 500 (lesion-grouped) | about 800 / 800 / 1,900 | U 1,000 / rest of BCN20000 (confirm at P0.1b) |
 | CIFAR-100 (optional) | 100 | 38,000 / 2,000 | 2,500 / 2,500 / 5,000 | 2,000 / 8,000 |
+
+**Provenance rule (A-006).** Source sets (Train, Train_val, D_w, D_grid, D_cert) come only from the official train (+ validation) data; U-pool, Eval-pool
+and U_ext come only from the official test data. Near-duplicate groups are computed over all examples jointly and are never cut between sets; source
+members of a group that also occurs in the test data are removed. `scripts/p02b_verify_splits.py` must pass before any training. U_ext is used only by the
+P0.7b sensitivity sweep.
 
 ## 3. Models and training
 
 DeBERTa-v3-base (10 seeds), RoBERTa-base (5 seeds, 10 if needed for inference), ModernBERT-base (optional), ViT-B/16
 (8 seeds HAM10000, 5 CIFAR-100). Batch 32, warm-up 0.1, weight decay 0.01, linear schedule, fp16 AMP (fall back to fp32 on NaN),
 checkpoint by Train_val NLL with patience 2; learning-rate probe {1e-5, 2e-5, 3e-5} on one seed by Train_val NLL.
-Saved per run: logits and labels and ids and group ids for the source hold-out and the target pool (format in `DATA_FORMAT.md`).
+Saved per run: logits and labels and ids and group ids for the source hold-out and the target pool (format in `DATA_FORMAT.md`); Eval-pool logits go to a separate file that P0.7 never opens. GoEmotions-7 uses the class order anger, disgust, fear, sadness, joy, surprise, neutral (H = first four). The export refuses to write logits below an accuracy floor (Banking77 0.90).
 
 ## 4. Calibration and shift estimation
 
@@ -116,7 +121,7 @@ With per-class upper bounds M_theta(y) for m_theta(y) on D_cert (delta_M = 0.04,
 A linear program; no weights, no clipping, no bootstrap. Expected to be loose, especially with rare classes.
 
 **r* rule.** r* = k x R_oracle with k in {1.5, 2.0} (sensitivity 1.2), R_oracle the D_grid risk of the Bayes plug-in policy with the true w; cells with r* >= c_d are dropped.
-If more than one third of cells are dropped, the fallback r* = R_oracle + gamma (c_d - R_oracle), gamma in {0.25, 0.5}, applies (always < c_d); decided on D_grid at P0.7 (planned A-007).
+If more than one third of cells are dropped, the fallback r* = R_oracle + gamma (c_d - R_oracle), gamma in {0.25, 0.5}, applies (always < c_d); decided on D_grid at P0.7 (planned A-008; the earlier lock is void, see A-006).
 
 ## 8. Baselines
 
@@ -150,8 +155,8 @@ Ablations A1 score, A2 structure, A3 shift handling, A4 tau, A5 estimator (MLLS,
 | P0.4 one-seed training on Banking77, GoEmotions-7, 20NG, HAM10000 | logits | sane accuracy (Banking77 >= 0.90) |
 | P0.5 core library and unit tests | `src/ctd/*` | tests green |
 | P0.6c large synthetic validity study | violation plots | violation <= delta at gamma = 0 |
-| P0.7 feasibility on real logits: **NC rate only, no Eval-pool** | certifiable-cell table, feasibility map | per-dataset GO >= 2/3, NARROW 1/3-2/3, NO-GO < 1/3 |
-| P0.8 literature check, preregistration, git tag v2.0 | `prereg/prereg_v2.0.md` | tag before any Eval-pool contact |
+| P0.7 feasibility on real logits: **NC rate, eps_hat, eps_star, no Eval-pool** (`p07_feasibility.py`; sweep `p07b` is sensitivity only) | certifiable-cell table, feasibility map | per-dataset GO >= 2/3, NARROW 1/3-2/3, NO-GO < 1/3 |
+| P0.8 literature check (to be done and documented by the authors in `docs/LITERATURE_CHECK.md`), preregistration, `p08_freeze.py`, git tag v2.0 | `results/freeze/FREEZE.json` | freeze before any Eval-pool contact; Phase 2 script enforces it |
 | Phase 1 training; Phase 2 certification matrix; Phase 3 ablations and statistics; Phase 4 writing and release | logits, `results/raw`, tables, paper | |
 
 ## 12. Required unit tests

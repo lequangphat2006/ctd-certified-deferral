@@ -1,109 +1,97 @@
+r"""P0.2 - build LEAK-FREE splits (corrected procedure, amendment A-006).
+
+What was wrong before: GoEmotions took `train_pool = texts[7000:]` and `test_pool = texts[-3000:]` from ONE concatenated
+list, so the test pool was a subset of the training pool. Near-duplicate groups could also be cut between sets.
+
+What this script does now
+  * Source side (Train, Train_val, D_w, D_grid, D_cert): ONLY the official train (+ validation) data.
+  * Target side (U_pool, Eval, U_ext): ONLY the official test data.
+  * Near-duplicate groups (char TF-IDF cosine >= 0.95) are computed jointly over all examples and are never cut
+    between sets; source examples that are near-duplicates of a test example are removed from the source side.
+  * `verify_splits` runs at the end; the script exits with an error if anything is wrong.
+  * Writes splits/<dataset>/split_ids.json (id lists), split_meta.json (origin, group, label per id) and SHA256.
+
+Needs internet (HuggingFace `datasets`). Run once, then commit/copy the `splits` folder.
+
+WINDOWS (PowerShell, from the repo root, venv active):
+    python scripts\p02_make_splits.py --datasets goemotions
+    python scripts\p02_make_splits.py --datasets goemotions banking77
+  - First run downloads the datasets (internet needed). Computing near-duplicate groups for GoEmotions takes a few
+    minutes and a few GB of RAM; the result is cached in data\cache so a rerun is fast.
+  - Output is UTF-8. Do not use ">" redirection in PowerShell 5; use:  ... | Tee-Object -FilePath logs\p02.txt
+KAGGLE: see kaggle_code\01_data_and_splits.ipynb (same command).
+"""
+import argparse
+import hashlib
 import json
 import os
 import sys
+
 import numpy as np
-from collections import Counter
-from datasets import load_dataset
-from sklearn.datasets import fetch_20newsgroups
-from sklearn.model_selection import StratifiedGroupKFold
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__)))
-from p01_check_data import near_duplicate_groups
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.join(ROOT, "src"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ctd import realdata as R  # noqa: E402
+from p01_check_data import near_duplicate_groups  # noqa: E402
 
-def get_banking77():
-    ds = load_dataset("PolyAI/banking77")
-    texts = list(ds["train"]["text"]) + list(ds["test"]["text"])
-    labels = list(ds["train"]["label"]) + list(ds["test"]["label"])
-    ids = [f"b77_{i}" for i in range(len(texts))]
-    return {
-        "train_pool": {"texts": texts[:10003], "labels": labels[:10003], "ids": ids[:10003]},
-        "test_pool": {"texts": texts[10003:], "labels": labels[10003:], "ids": ids[10003:]}
-    }
 
-def get_goemotions():
-    ds = load_dataset("google-research-datasets/go_emotions", "simplified")
-    texts, labels, ids = [], [], []
-    for split in ["train", "validation", "test"]:
-        split_texts = list(ds[split]["text"])
-        split_labels = list(ds[split]["labels"])
-        for i, (txt, labs) in enumerate(zip(split_texts, split_labels)):
-            if len(labs) == 1:
-                texts.append(txt)
-                labels.append(labs[0])
-                ids.append(f"ge_{split}_{i}")
-                
-    return {
-        "holdout_pool": {"texts": texts[:7000], "labels": labels[:7000], "ids": ids[:7000]},
-        "train_pool": {"texts": texts[7000:], "labels": labels[7000:], "ids": ids[7000:]},
-        "test_pool": {"texts": texts[-3000:], "labels": labels[-3000:], "ids": ids[-3000:]}
-    }
+def cached_groups(dataset, ids, texts, cache_dir, threshold=0.95):
+    key = hashlib.sha256(("|".join(ids) + f"|{threshold}").encode("utf-8")).hexdigest()[:16]
+    path = os.path.join(cache_dir, f"groups_{dataset}_{key}.npy")
+    if os.path.exists(path):
+        print(f"  using cached near-duplicate groups: {path}")
+        return np.load(path)
+    print(f"  computing near-duplicate groups for {len(texts)} texts (a few minutes) ...", flush=True)
+    labels, sizes = near_duplicate_groups(texts, threshold=threshold, chunk=250)
+    os.makedirs(cache_dir, exist_ok=True)
+    np.save(path, labels)
+    print("  group size distribution:", dict(sorted((int(k), int(v)) for k, v in sizes.items())))
+    return labels
 
-def get_newsgroups20():
-    ds = fetch_20newsgroups(subset="all", remove=("headers", "footers", "quotes"))
-    texts, labels = list(ds.data), list(ds.target)
-    ids = [f"ng_{i}" for i in range(len(texts))]
-    indices = np.arange(len(texts))
-    np.random.seed(42)
-    np.random.shuffle(indices)
-    train_idx = indices[:11314]
-    test_idx = indices[11314:]
-    def subset(idx):
-        return {
-            "texts": [texts[i] for i in idx],
-            "labels": [labels[i] for i in idx],
-            "ids": [ids[i] for i in idx]
-        }
-    return {"train_pool": subset(train_idx), "test_pool": subset(test_idx)}
 
-def split_pool(pool, target_sizes):
-    texts, labels, ids = pool["texts"], pool["labels"], pool["ids"]
-    groups, _ = near_duplicate_groups(texts)
-    min_class_count = min(Counter(labels).values())
-    n_splits = min(100, min_class_count)
-    if n_splits < 2: n_splits = 2
-    sgkf = StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=42)
-    folds = list(sgkf.split(np.zeros(len(texts)), labels, groups))
-    all_idx = []
-    for _, test_idx in folds:
-        all_idx.extend(test_idx)
-    splits = {}
-    offset = 0
-    for k, target_size in target_sizes.items():
-        splits[k] = [ids[i] for i in all_idx[offset:offset+target_size]]
-        offset += target_size
-    return splits
+def make(dataset, out_root, cache_dir, seed):
+    print(f"--- {dataset} ---")
+    rec = R.load_records(dataset)
+    ids, texts, y, origin = rec["ids"], rec["texts"], rec["y"], rec["origin"]
+    from collections import Counter
+    print("  examples per origin:", dict(Counter(origin)))
+    groups = cached_groups(dataset, ids, texts, cache_dir)
+    splits, meta = R.build_splits(dataset, ids, texts, y, origin, groups, seed=seed)
+    errs = R.verify_splits(splits, meta, dataset)
+    meta["class_names"] = rec["class_names"]
+    d = os.path.join(out_root, dataset)
+    os.makedirs(d, exist_ok=True)
+    print("  set sizes:", meta["set_sizes"])
+    print("  source examples removed because a near-duplicate is in the test data:",
+          len(meta["source_examples_dropped_for_crossing_groups"]))
+    if errs:
+        print("  SPLIT VERIFICATION FAILED:")
+        for e in errs:
+            print("   -", e)
+        sys.exit(1)
+    with open(os.path.join(d, "split_ids.json"), "w", encoding="utf-8") as f:
+        json.dump(splits, f, indent=1)
+    with open(os.path.join(d, "split_meta.json"), "w", encoding="utf-8") as f:
+        json.dump(meta, f)
+    sha = R.sha256_file(os.path.join(d, "split_ids.json"))
+    with open(os.path.join(d, "SHA256"), "w", encoding="utf-8") as f:
+        f.write(sha + "  split_ids.json\n")
+    # class balance of the sets (for the log)
+    lab = meta["label"]
+    for name in ("D_w", "D_grid", "D_cert", "U_pool", "Eval"):
+        cnt = np.bincount([lab[i] for i in splits[name]], minlength=len(rec["class_names"]))
+        print(f"  {name:<7} n={len(splits[name]):>5}  min class count={cnt.min():>4}  (per class: {cnt.tolist() if len(cnt) <= 10 else '...'})")
+    print(f"  VERIFIED OK. split_ids.json sha256 = {sha}")
 
-def main():
-    output_dir = "splits"
-    print("--- Processing Banking77 ---")
-    b77 = get_banking77()
-    b77_splits = split_pool(b77["train_pool"], {"Train": 5500, "Train_val": 500, "D_w": 1000, "D_grid": 1000, "D_cert": 2003})
-    b77_splits.update(split_pool(b77["test_pool"], {"U_pool": 1000, "Eval": 2080}))
-    os.makedirs(os.path.join(output_dir, "banking77"), exist_ok=True)
-    with open(os.path.join(output_dir, "banking77", "split_ids.json"), "w") as f:
-        json.dump(b77_splits, f, indent=1)
-    
-    print("--- Processing GoEmotions ---")
-    ge = get_goemotions()
-    ge_splits = split_pool(ge["holdout_pool"], {"D_w": 2000, "D_grid": 2000, "D_cert": 3000})
-    n_train = len(ge["train_pool"]["ids"])
-    n_val = int(n_train * 0.08)
-    ge_splits.update(split_pool(ge["train_pool"], {"Train": n_train - n_val, "Train_val": n_val}))
-    ge_splits.update(split_pool(ge["test_pool"], {"U_pool": 1000, "Eval": 2000}))
-    
-    os.makedirs(os.path.join(output_dir, "goemotions"), exist_ok=True)
-    with open(os.path.join(output_dir, "goemotions", "split_ids.json"), "w") as f:
-        json.dump(ge_splits, f, indent=1)
-        
-    print("--- Processing 20 Newsgroups ---")
-    ng = get_newsgroups20()
-    ng_splits = split_pool(ng["train_pool"], {"Train": 7700, "Train_val": 800, "D_w": 800, "D_grid": 800, "D_cert": 1214})
-    ng_splits.update(split_pool(ng["test_pool"], {"U_pool": 2500, "Eval": 5032}))
-    os.makedirs(os.path.join(output_dir, "newsgroups20"), exist_ok=True)
-    with open(os.path.join(output_dir, "newsgroups20", "split_ids.json"), "w") as f:
-        json.dump(ng_splits, f, indent=1)
-        
-    print("All splits generated successfully!")
 
 if __name__ == "__main__":
-    main()
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--datasets", nargs="+", default=["goemotions"], choices=list(R.SPECS))
+    ap.add_argument("--out", default=os.path.join(ROOT, "splits"))
+    ap.add_argument("--cache", default=os.path.join(ROOT, "data", "cache"))
+    ap.add_argument("--seed", type=int, default=R.SPLIT_SEED)
+    a = ap.parse_args()
+    for ds in a.datasets:
+        make(ds, a.out, a.cache, a.seed)
+    print("done. Next: python scripts/p02b_verify_splits.py")

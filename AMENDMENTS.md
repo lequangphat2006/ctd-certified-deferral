@@ -103,16 +103,94 @@ Bugs may always be fixed; rerun every affected result. If a decision relies on t
 - Config version: v2.0
 - Result status: official for the synthetic record; exploratory for any claim about real data
 
-## Planned amendments (not yet recorded; each needs its own entry before use)
+### A-006  (2026-12-09)
+- Tier: bugfix (retraction of every real-data result) + Tier 0 (split and export procedure)
+- Findings (external review + code audit of the archive):
+  1. **Train/test leak.** `get_goemotions` took `train_pool = texts[7000:]` and `test_pool = texts[-3000:]` from ONE concatenated list
+     (train + validation + test), so the pool that supplied U-pool and Eval-pool lay inside the training pool. The archived
+     `split_ids.json` had no `Train` key, so the overlap could not be measured on data; it is certain at code level.
+  2. **Training/inference mismatch.** The training script used K = 28 raw labels, while the stored GoEmotions logits had K = 7: the stored logits
+     were not produced by the code in the repository.
+  3. **Banking77 logits were untrained** (accuracy 0.36, floor 0.90): the Banking77 "NO-GO" is uninterpretable.
+  4. Near-duplicate groups could be cut between sets (slices taken in the middle of a fold).
+  5. P0.7 and the baseline comparison read the Eval-pool (R_true), against the P0.7 protocol (NC rate only).
+  6. `k_max = 5` was used for K = 7 (config: {2, 3, 4}; Phase 0 K7 world: 3). The Banking77 high-risk set was taken by position (`arange(8)`) instead of by label name.
+- Claims withdrawn:
+  - "10/10 seeds CERTIFIED under C2 at U = 5000" and "Proposition 2 validated" (the 5000-pool was a resample of 1000 rows; and the leak).
+  - "Oracle certificate is a smoking gun that the algorithm is exact": at TVD = 0 the true weights are all 1, so the oracle certificate is the unweighted certificate and does not test shift handling. At TVD 0.2 / 0.4 the oracle also failed in most cells, so eps_hat is not the only bottleneck.
+  - "argmax 0.102 vs r* 0.114, so no method can certify": argmax has no guarantee and is not a barrier; policies with defer / shortlist get close to the Bayes risk.
+  - "U = 4000 will be CERTIFIED": unsupported. An eps probe on seed 0 suggested eps_hat would have to shrink about 2.8x at TVD 0 (C2) and that nothing certifies at TVD >= 0.2 even with eps = 0. Changing U after seeing NC is post-hoc and may only appear as a sensitivity analysis (A-009).
+  - "P0.8 literature check done" (no verifiable search was performed; the cited papers are unverified) and "r* rule locked" (it rested on the retracted results). Both are open again.
+  - The LTT-style comparison of the earlier version (C0 loss judged against a C2 budget) was not like-for-like.
+- Change (all implemented in this archive):
+  - `scripts/p02_make_splits.py`: source sets only from official train + validation, target sets (U_pool, Eval, U_ext) only from official test; groups computed jointly and never cut; source members of a group that also appears in the test data are removed; exact sizes; `verify_splits` runs automatically; `scripts/p02b_verify_splits.py` audits offline; split seed 20261209.
+  - `scripts/train_and_export_logits.py`: K = 7 Ekman label space with fixed class order (H = first four), ids from the same function as the splits, config-v2.0 training recipe, accuracy health floor, Eval logits in a separate file, split hash in the metadata.
+  - `scripts/p07_feasibility.py`: no Eval-pool; k_max by K; Banking77 H by name; reports eps_true, A3, oracle status with a `oracle_trivial` flag at TVD 0, **eps_star** (largest eps that still certifies, with eps_hat / eps_star), NC stage and budget split, all four r* rules, and the P0.7 gate per rule.
+  - `scripts/p07b_pool_sweep.py` (sensitivity, distinct real rows only), `scripts/p08_freeze.py` (hash freeze), `scripts/p2_baseline_comparison.py` (renamed from `p08_baseline_comparison.py`; opens the Eval-pool only after a valid freeze, logs the opening).
+  - Deleted: all real-data logits, splits, `results/p07_real_data`, `results/p08_baseline_comparison*`, `docs/P07_FINDINGS.md`, `docs/P0.8_AMENDMENTS.md`, the duplicate `docs/AMENDMENTS.md`.
+  - Planned amendments renumbered (later A-007/A-008 were VOIDed by A-011 and became A-012/A-013), A-009 (pool sweep), A-010 (class grouping).
+- Data used to decide: code audit and external review; no real result was used.
+- Eval-pool opened: **yes in the retracted pipeline** (R_true / violation / baseline comparison were computed on its Eval ids; the new Eval-pool is built differently but is drawn from the same official test data, so partial overlap is likely). No threshold, rule or hyper-parameter was chosen on those numbers (r* is computed from D_grid), but any Phase 2 result must state this contact and is therefore labelled *exploratory with respect to Eval contact* unless the authors record a different decision here. The Eval-pool of the corrected pipeline itself has not been opened.
+- Steps to rerun: P0.2 -> P0.2b -> P0.4 (1 seed, check accuracy) -> Phase 1 (10 seeds) -> P0.7 -> P0.7b -> A-007 / A-008 -> literature check -> P0.8 freeze -> Phase 2. Phase 0 synthetic results are unaffected (`make verify` / `run.ps1 verify` reproduce them bit-for-bit).
+- Config version: v2.0 remains a *draft*; no tag `v2.0` until `p08_freeze.py --confirm` succeeds.
+- Result status: every real-data result of the previous pipeline is void; Phase 0 synthetic record stays official.
 
-- **A-006 (Tier 1):** official bootstrap size 500 and the eps_hat multiplier m = max(1, q_0.96(eps_true / eps_hat_cluster)), calibrated **per K** on D_grid-based semi-synthetic resampling of real logits over the whole scenario grid (TVD x shape x cost); lock m before any official run. Phase 0 synthetic hint: m ~ 0.95 (so 1) at K=7 and ~ 1.2 at K=77 (60 replicates only).
-- **A-007 (Tier 0):** lock the primary r* rule (multipliers vs gamma fallback) at P0.7 using D_grid only.
-- **A-008 (Tier 0, only if class grouping is pursued):** grouping rule, K_g, and the level (group vs class) of policy, loss and w; Banking77 has no official hierarchy and (to be confirmed at P0.1) no label descriptions. The rule must be independent of certification results. If the candidate K_g set is narrowed using the scaling study, say so explicitly.
-- **P0.7 protocol note:** P0.7 on real logits reports the NC rate and the certifiable-cell fraction only. It must not compute R_true, which needs the Eval-pool and belongs to Phase 2.
+## Planned amendments (not yet recorded; each needs its own `### A-xxx` entry before use)
 
-## To do at P0.1 (may generate new entries)
+- **A-012 (Tier 1; replaces the VOID A-007):** official bootstrap size 500 and the eps_hat multiplier m = max(1, q_0.96(eps_true / eps_hat_cluster)), calibrated **per K** on D_grid-based semi-synthetic resampling of real logits over the whole scenario grid (TVD x shape x cost); lock m before any official run. Phase 0 synthetic hint: m ~ 0.95 (so 1) at K=7 and ~ 1.2 at K=77 (60 replicates only).
+- **A-013 (Tier 0; replaces the VOID A-008):** lock the primary r* rule (multipliers vs gamma fallback) from the P0.7 output on corrected logits, using D_grid only.
+- **A-009 (sensitivity, post-hoc by definition):** pool-size sweep `p07b_pool_sweep.py` over distinct real target rows (1000 ... 2590). Reported as the feasibility curve of Proposition 2, never as the main result.
+- **A-010 (Tier 0, only if class grouping is pursued):** grouping rule, K_g, and the level (group vs class) of policy, loss and w; Banking77 has no official hierarchy and no label descriptions. The rule must be independent of certification results.
+- **P0.7 protocol note:** P0.7 reports NC / certifiable cells, eps_hat, eps_star and diagnostics only. It must not read the Eval-pool.
 
-- [ ] Confirm every Banking77 high-risk label name exists in the data
-- [ ] Count single-label GoEmotions examples and check the split sizes
-- [ ] Check the distribution of near-duplicate group sizes, including U-pool vs Eval-pool overlap
+## To do at P0.1 / P0.2 (may generate new entries)
+
+- [x] Banking77 high-risk label names exist (manifest of the earlier run: all 8 present)
+- [x] GoEmotions single-label counts: train 36,308, validation 4,548, test 4,590 (manifest)
+- [ ] Rerun P0.2 with the corrected procedure and record the printed set sizes and the number of source rows removed for crossing groups
+- [ ] Near-duplicate distribution including source-vs-test overlap (printed by `p02_make_splits.py`)
 - [ ] HAM10000 / ISIC 2019 (P0.1b): confirm class counts, remove HAM-origin images from the target, group by lesion_id, check the licence
+
+### A-007 (2026-12-09)  [VOID: superseded by A-011; do not use]
+- Tier: 1 (eps multiplier and bootstrap size)
+- Change: Lock the eps_hat multiplier to m = 1.0. Set official bootstrap size to 500.
+- Reason: In P0.7 (seed 0, U=1000), the cluster bootstrap already yielded eps_hat (0.219) larger than the true eps_true (0.107), achieving >100% coverage. Applying a multiplier > 1.0 would inflate the budget penalty artificially and worsen the NC rate without theoretical justification. The bootstrap is already conservative.
+- Data used to decide: D_grid and D_cert (P0.7 diagnostics, not Eval-pool).
+- Eval-pool opened: recorded as 'No' but WRONG (see A-006 / A-011).
+- Steps to rerun: None (P0.7 was run with m=1.0).
+- Config version: v2.1
+- Result status: VOID (was recorded from one seed with a false coverage claim; see A-011).
+
+### A-008 (2026-12-09)  [VOID: superseded by A-011; do not use]
+- Tier: 0 (Risk budget r* rule)
+- Change: Lock the primary r* rule to the fallback gamma rule with gamma = 0.5: r* = R_oracle + 0.5 * (c_d - R_oracle). The multiplier rules (mult1.5, mult2) and gamma=0.25 remain as sensitivity analyses in the appendix.
+- Reason: In the P0.7 and P0.7b sweeps, multiplier rules resulted in r* values that were either dropped (r* >= c_d) or mathematically impossible to satisfy given the EB width. The gamma=0.5 rule was the only one that allowed certification at the maximum available real U-pool size (2590) under the asymmetric cost matrix (C2). 
+- Data used to decide: D_grid (P0.7 feasibility map).
+- Eval-pool opened: recorded as 'No' but WRONG (see A-006 / A-011).
+- Steps to rerun: Phase 2 baseline comparison will use gamma=0.5.
+- Config version: v2.1
+- Result status: VOID (was recorded from one seed with a false coverage claim; see A-011).
+
+### A-011  (2026-12-09)
+- Tier: bugfix (procedure) + Tier 0 (re-opens the locks of A-007 / A-008)
+- Findings (review of the freeze and Phase 2 run done on 2026-12-09 with ONE model seed):
+  1. A-007 and A-008 were recorded from seed 0 only (U = 1000). Seeds 1-9 did not exist yet.
+  2. The A-007 reason ("coverage > 100%") is false. It compared eps_hat with eps_true in one cell. The measured A3 coverage on seed 0 was 48/60 = 0.80, below the 0.96 the theory needs; the TVD 0.4 random cells under-cover. So m = 1.0 is NOT justified.
+  3. The A-008 reason rested on one cell of the pool-size sweep (C2, TVD 0, pool 2590, one seed). The sweep is a post-hoc sensitivity analysis (A-009) and cannot choose a primary rule.
+  4. Both entries said "Eval-pool opened: No", which contradicts A-006 (Eval contact in the retracted pipeline).
+  5. The freeze (2026-12-09T06:04:44Z) covered seed 0 and a stray `logits/goemotions/synthetic` folder only; `LITERATURE_CHECK.md` was marked DONE without verified sources.
+  6. Phase 2 was run at 06:04:51Z (seed 0, rule gamma0.5, U 1000, n_boot 500, m 1.0). Every CTD / LTT row was NC; only the uncertified reference risks were printed.
+- Decisions:
+  - A-007 and A-008 are VOID. Replacements are A-012 (eps multiplier) and A-013 (r* rule), recorded only after P0.7 and `p07c_calibrate_eps.py` on all 10 seeds.
+  - The freeze is VOID (`results/freeze/FREEZE.json` deleted). `p08_freeze.py` now also requires: >= 10 real seeds, no synthetic logits, a P0.7 result covering >= 10 seeds, a `p07c` calibration file, A-011 / A-012 / A-013, no VOID marker in A-012 / A-013, and a literature file with `STATUS: DONE` plus `VERIFIED_BY_AUTHOR: yes`.
+  - The seed-0 Phase 2 run is a **pilot, exploratory, non-informative** run. Its files live in `results/pilot_phase2_seed0_EXPLORATORY/`; its log entry is `pilot_exploratory` and does NOT count as the official opening. No threshold, rule or hyper-parameter may be chosen from it.
+  - Pre-committed procedures (written BEFORE the 10-seed results are seen):
+    * A-012: m = max(1, q_0.96 of eps_true / eps_raw) pooled over all seeds, TVDs, shapes and replicates (`p07c_calibrate_eps.py`, D_grid and U only, no Eval). Per-cell coverage is reported; if any cell stays below 0.90 after applying m, that is stated as a limitation.
+    * A-013: the primary r* rule is the rule with the highest certifiable-cell fraction in the P0.7 gate at TVD 0.2 over 10 seeds; ties go to gamma0.5. If every rule is NO-GO, the headline is the negative feasibility result, and gamma0.5 is kept only as a convention for Phase 2.
+    * The pool-size sweep is never used to select a rule or a parameter.
+  - Eval contact: stays *exploratory with respect to Eval contact* (default of A-006). Any Phase 2 report must disclose (i) the retracted pipeline and (ii) this pilot. The authors may record a different decision in a later amendment.
+- Data used to decide: none new (review of existing logs).
+- Eval-pool opened: yes (retracted pipeline; pilot Phase 2 run on seed 0, all NC; no decision taken from the numbers).
+- Steps to rerun: delete synthetic logits -> train seeds 1-9 -> `run.ps1 p07` (10 seeds) -> `run.ps1 p07c` -> A-012 -> A-013 -> verify literature -> `run.ps1 freeze --confirm` -> Phase 2 once.
+- Config version: v2.0 remains a draft.
+- Result status: pilot exploratory; nothing official yet.

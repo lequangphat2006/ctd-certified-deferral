@@ -442,7 +442,7 @@ def run_cells(world_name, reps, part, n_boot, eps_method="cluster"):
             continue
         fn = os.path.join(OUT, "cells", cell_id(world_name, cell) + ".json")
         if os.path.exists(fn):
-            with open(fn) as f:
+            with open(fn, encoding="utf-8") as f:
                 old = json.load(f)
             old_eps = old.get("eps_method", "row")   # files created before A-004 lack this field
             old_boot = old.get("n_boot", 100)
@@ -454,7 +454,7 @@ def run_cells(world_name, reps, part, n_boot, eps_method="cluster"):
             continue
         rng = cell_rng(ci)
         rows = [replicate(world, cell[0], cell[1], cell[2], cell[3], rng, n_boot, eps_method) for _ in range(reps)]
-        with open(fn, "w") as f:
+        with open(fn, "w", encoding="utf-8") as f:
             json.dump(dict(world=world_name, cell=cell, reps=reps, eps_method=eps_method, n_boot=n_boot,
                            rows=rows), f)
         print("  %s  (%.0fs)" % (cell_id(world_name, cell), time.time() - t0), flush=True)
@@ -465,7 +465,7 @@ def verify(world_name, cell_index, reps, results_dir, eps_method, n_boot):
     world = World(world_name)
     cell = cell_list(world_name)[cell_index]
     fn = os.path.join(results_dir, "cells", cell_id(world_name, cell) + ".json")
-    with open(fn) as f:
+    with open(fn, encoding="utf-8") as f:
         stored = json.load(f)
     eps_method = stored.get("eps_method", eps_method)
     n_boot = stored.get("n_boot", n_boot)
@@ -632,7 +632,7 @@ def load_cells(world_name, results_dir=None):
         return rows
     for fn in os.listdir(d):
         if fn.startswith(world_name + "_"):
-            with open(os.path.join(d, fn)) as f:
+            with open(os.path.join(d, fn), encoding="utf-8") as f:
                 j = json.load(f)
             rows[tuple(j["cell"])] = j
     return rows
@@ -666,7 +666,7 @@ def full_report():
     for fn, key in (("sanity.json", "sanity"), ("h1.json", "h1"), ("h2.json", "h2")):
         p = os.path.join(OUT, fn)
         if os.path.exists(p):
-            with open(p) as f:
+            with open(p, encoding="utf-8") as f:
                 rep[key] = json.load(f)
     table = []
     for wn in ("K7", "K77"):
@@ -712,7 +712,7 @@ def full_report():
             gate[wn + "|" + rule] = dict(cells=len(cs), feasible=len(feas), dropped=n_all - len(cs),
                                          frac=(len(feas) / len(cs)) if cs else None)
     rep["H5"] = gate
-    with open(os.path.join(OUT, "report.json"), "w") as f:
+    with open(os.path.join(OUT, "report.json"), "w", encoding="utf-8") as f:
         json.dump(rep, f, indent=1, default=str)
     return rep
 
@@ -867,19 +867,19 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     if a.cmd == "sanity":
         r = sanity()
-        json.dump(r, open(os.path.join(OUT, "sanity.json"), "w"), indent=1)
+        json.dump(r, open(os.path.join(OUT, "sanity.json"), "w", encoding="utf-8"), indent=1)
         print(json.dumps(r, indent=1))
     elif a.cmd == "h2":
         r = h2()
-        json.dump(r, open(os.path.join(OUT, "h2.json"), "w"), indent=1)
+        json.dump(r, open(os.path.join(OUT, "h2.json"), "w", encoding="utf-8"), indent=1)
         print("H2 pass:", r["pass_"], "worst miss:", r["worst_miss"], "worst CP hi:", r["worst_ci_hi"])
     elif a.cmd == "h1":
         r = h1_algebra()
-        json.dump(r, open(os.path.join(OUT, "h1.json"), "w"), indent=1)
+        json.dump(r, open(os.path.join(OUT, "h1.json"), "w", encoding="utf-8"), indent=1)
         print("H1 algebra:", r)
     elif a.cmd == "epscov":
         r = eps_coverage(a.world, a.reps, a.boot)
-        json.dump(r, open(os.path.join(OUT, "epscov_%s.json" % a.world), "w"), indent=1)
+        json.dump(r, open(os.path.join(OUT, "epscov_%s.json" % a.world), "w", encoding="utf-8"), indent=1)
         print(json.dumps(r, indent=1))
     elif a.cmd == "cells":
         pi, pn = (int(x) for x in a.only_part.split("/"))
@@ -889,7 +889,7 @@ def main():
     else:
         rep = full_report()
         md, dg, v = make_markdown(rep)
-        with open(os.path.join(OUT, "PHASE0_REPORT.md"), "w") as f:
+        with open(os.path.join(OUT, "PHASE0_REPORT.md"), "w", encoding="utf-8") as f:
             f.write(md)
         make_figure(rep, os.path.join(OUT, "phase0_summary.png"))
         print(md)

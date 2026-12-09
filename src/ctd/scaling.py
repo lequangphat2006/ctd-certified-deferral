@@ -67,7 +67,7 @@ def grid(out, reps=25, boot=60, costs=None):
             res.append(r)
             print(cost, K, {k: r[k] for k in ("eps_hat", "r_star", "nc_adapt", "nc_oracle")},
                   "(%.0fs)" % (time.time() - t0), flush=True)
-    json.dump(res, open(out, "w"), indent=1)
+    json.dump(res, open(out, "w", encoding="utf-8"), indent=1)
 
 
 def diagnose(out, K=14, reps=40, boot=60):
@@ -90,7 +90,7 @@ def diagnose(out, K=14, reps=40, boot=60):
             oracle_certified_median_meanZ=med("meanZ", cert),
             oracle_certified_median_EB_excess=float(np.median([x["Uhat"] - x["meanZ"] for x in cert])) if cert else None)
         print(cost, rows[cost], flush=True)
-    json.dump(rows, open(out, "w"), indent=1)
+    json.dump(rows, open(out, "w", encoding="utf-8"), indent=1)
 
 
 def main():

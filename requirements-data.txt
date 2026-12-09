@@ -1,0 +1,2 @@
+# Only for P0.1 / P0.2 (downloading datasets). Needs internet.
+datasets>=2.19

@@ -36,3 +36,9 @@ Thumbs.db
 
 # Secrets
 .env
+# corrected pipeline (A-006)
+smoke/
+checkpoints/
+data/cache/
+logs/
+results/quicklook/

@@ -1,0 +1,49 @@
+{
+ "created_utc": "2026-12-09T05:58:37Z",
+ "args": {
+  "logits": null,
+  "logits_dir": "logits\\goemotions\\deberta-v3-base",
+  "splits": "C:\\Users\\lequa\\Desktop\\ctd-certified-deferral\\splits",
+  "u_size": 1000,
+  "pool_n": null,
+  "n_boot": 500,
+  "eps_mult": 1.0,
+  "reps": 1,
+  "tvds": [
+   0.0,
+   0.2,
+   0.4
+  ],
+  "shapes": [
+   "random",
+   "tail_boost"
+  ],
+  "costs": [
+   "C0",
+   "C1",
+   "C2"
+  ],
+  "rules": [
+   "mult1.5",
+   "mult2",
+   "gamma0.25",
+   "gamma0.5"
+  ],
+  "no_probe": false,
+  "out": "C:\\Users\\lequa\\Desktop\\ctd-certified-deferral\\results\\p07",
+  "tag": null
+ },
+ "files": [
+  "logits\\goemotions\\deberta-v3-base\\seed0.npz"
+ ],
+ "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+ "platform": "Windows-11-10.0.26200-SP0",
+ "numpy": "2.5.5",
+ "temperatures": {
+  "0": 1.0852777489433796
+ },
+ "logits_sha256": {
+  "0": "4dd55d977c7da409bd2d12fd46d590de83698540c0d2d03552dd4b31ecee5bc9"
+ },
+ "eval_pool_opened": false
+}

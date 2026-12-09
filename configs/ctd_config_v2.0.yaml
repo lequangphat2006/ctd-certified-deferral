@@ -13,7 +13,10 @@ meta:
   frozen_date: null                   # set at P0.8
   master_seed: 20261204               # [T0]
   replicate_base_seed: 1000           # [T0]
-  eval_pool_opened: false             # set true on first contact with any Eval-pool, then record it
+  eval_pool_opened: false             # the CORRECTED pipeline has not touched its Eval-pool (see A-006)
+  eval_pool_opened_in_retracted_pipeline: true     # the retracted pipeline computed R_true on its Eval ids; recorded in A-006
+  split_seed: 20261209                # seed of the corrected split procedure (A-006); master_seed above is unchanged
+  amendment_baseline: "A-006"         # state of the protocol after the 2026-12-09 audit
 
 change_control:
   tier0: [datasets, splits, seeds, cost_matrices, loss, human_model_primary, delta, endpoints, baselines,
@@ -32,7 +35,7 @@ datasets:                             # [T0]
     source: official_train            # 10,003
     target: official_test             # 3,080
     split: {train: 5500, train_val: 500, holdout_src: 4003, d_w: 1000, d_grid: 1000, d_cert: 2003,
-            u_pool: 1000, eval_pool: 2080}
+            u_pool: 1000, eval_pool: 2080}      # source = official train (10,003), target = official test (3,080)
     max_len: 64
     cost_matrices: [C0, C1_rho3, C2_rho10]
     high_risk_H: [compromised_card, lost_or_stolen_card, lost_or_stolen_phone, card_payment_not_recognised,
@@ -42,7 +45,11 @@ datasets:                             # [T0]
   goemotions:
     variants: [k28, k7_ekman]         # K=7 is a merge of K=28; one shared split
     single_label_only: true
-    split: {holdout_src: 7000, d_w: 2000, d_grid: 2000, d_cert: 3000, train_val_fraction: 0.08, u_eval_ratio: "1:2"}
+    source: official_train_plus_validation   # single-label rows: 36,308 + 4,548 = 40,856 (P0.1 manifest)
+    target: official_test                    # single-label rows: 4,590. NEVER used on the source side (leak fixed in A-006)
+    split: {d_w: 2000, d_grid: 2000, d_cert: 3000, train_val_fraction: 0.08, train: rest,   # source side; fraction is of the rows left after D_*
+            u_pool: 1000, eval_pool: 2000, u_ext: rest}   # target side; u_ext (about 1,590) is used ONLY by the P0.7b sensitivity sweep
+    class_order_k7: [anger, disgust, fear, sadness, joy, surprise, neutral]   # H = first four; Ekman merge of the 28 labels
     max_len: 64
     cost_matrices: [C0, C1_rho3, C2_rho10]
     cost_groups: dataset_sentiment_mapping
@@ -86,10 +93,11 @@ dedup:                                # [T0]
   analyzer: char                      # implementation choice; record the final values at P0.1
   ngram_range: [3, 5]
   normalize: lowercase_strip_punctuation_collapse_whitespace   # without it a trailing '!' drops cosine below 0.95
-  group: connected_components
-  split_strategy: StratifiedGroupKFold
+  group: connected_components        # computed jointly over ALL examples of a dataset
+  split_strategy: stratified_group_order_then_whole_group_allocation    # groups are never cut between sets (A-006)
+  cross_boundary_rule: drop_source_members   # a group spanning source and test data loses its source members; the test data stay whole
   warn_group_fraction: 0.01           # [T1]
-  check_u_vs_eval_overlap: true       # U-pool and Eval-pool both come from the official test set
+  verify: scripts/p02b_verify_splits.py       # disjointness, provenance, no group straddling, exact sizes; must pass before training
 
 # ----------------------------------------------------------------------------- MODELS
 models:
@@ -110,7 +118,9 @@ training:                             # [T1]
   checkpoint_selection: val_nll_on_train_val
   early_stopping_patience: 2
   lr_probe: {values: [1.0e-5, 2.0e-5, 3.0e-5], seeds: 1, criterion: train_val_nll}
-  save: [logits_src, y_src, ids_src, group_src, logits_tgt, y_tgt, ids_tgt, meta_json]
+  save: [logits_src, y_src, ids_src, group_src, logits_tgt, y_tgt, ids_tgt, logits_tgt_ext, class_names, meta_json]
+  eval_logits: separate_file_seedNN_eval.npz   # never read before the freeze (A-006)
+  health_floor: {banking77_accuracy: 0.90, goemotions7_accuracy: 0.55}   # the export script refuses to write logits below the floor
 
 # ----------------------------------------------------------------- CALIBRATION AND SHIFT
 calibration:                          # [T1]
@@ -131,7 +141,7 @@ shift_estimation:
     bootstrap_source: original_u_pool
     B: 500                            # [T1]; the Phase 0 demo used 100
     percentile: "1 - delta_eps"
-    multiplier:                       # PENDING (planned amendment A-006): calibrated per K on D_grid-based semi-synthetic runs
+    multiplier:                       # PENDING (planned amendment A-007): calibrated per K on D_grid-based semi-synthetic runs
       rule: "m = max(1, quantile_0.96(eps_true / eps_hat_cluster))"
       calibrate_on: [d_grid_real_logits]             # never on the Eval-pool
       scenario_grid: [tvd, shape, K, cost]           # take the maximum over the whole grid
@@ -160,6 +170,7 @@ policy:
   grid:                               # [T1] density; [T0] ranges
     lambda: [0.0, 0.25, 0.5, 1.0, 2.0]
     k_max: {default: [3, 5, 10], k7: [2, 3, 4]}
+    k_max_primary: {k7: 3, default: 5}   # value used by the P0.7 / Phase 2 scripts (ctd.realdata.kmax_for); Phase 0 K7 world also uses 3
     q_points: 40
     q_alpha_range: [0.01, 0.5]
     q_alpha_spacing: geometric
@@ -199,6 +210,8 @@ certification:                        # [T0]
     drop_if: "r_star >= c_d"
     fallback_rule: {formula: "R_oracle + gamma * (c_d - R_oracle)", gamma: [0.25, 0.5],
                     use_if_dropped_cells_fraction_above: 0.333, decided_on: d_grid, status: pending_lock}
+    lock: "NOT locked. The earlier lock (docs/P0.8_AMENDMENTS) rested on retracted results and is void. Lock in A-008 after P0.7 is rerun on corrected logits, using D_grid only."
+    p07_reports_all_rules: [mult1.5, mult2, gamma0.25, gamma0.5]
   certification_B:                    # reference certificate, finite-sample, no bootstrap
     enabled_if: "K <= 20"
     delta_split: {C: 0.03, mu: 0.03, M: 0.04}
@@ -278,6 +291,8 @@ compute:
     no_go_if_below: 0.3333
     certifiable_cell_definition: "certified in at least 50% of replicates"
     p07_uses_eval_pool: false         # P0.7 reports NC only; violation checks need R_true and belong to Phase 2
+    p07_extra_outputs: [eps_star, shrink_needed, nc_stage_and_budget_split, oracle_trivial_flag_at_tvd0]   # A-006
+    p07b_pool_sweep: {status: sensitivity_only, amendment: A-009, pools: [1000, 1500, 2000, 2590], distinct_real_rows_only: true}
 
 unit_tests_required: [loss_bounds, unbiased_Z_with_true_w, eb_coverage_mc, tvd_generator, split_disjointness,
                       order_depends_only_on_d_grid, dcert_change_keeps_selection, lemma_numeric_check,

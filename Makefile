@@ -1,4 +1,4 @@
-# Usage: make help
+# Usage: make help      (Linux / macOS / Kaggle). On Windows use scripts\windows\run.ps1 instead.
 PY ?= python3
 export PYTHONPATH := src
 
@@ -9,6 +9,9 @@ help:
 	@echo "make verify         recompute stored cells and compare bit-for-bit"
 	@echo "make report         rebuild the Phase 0 report and figure from results/phase0"
 	@echo "make phase0-cells   rerun all 48 cells into results/phase0_rerun (about 25 min on 1 CPU; slow)"
+	@echo "make smoke           end-to-end smoke test on synthetic logits"
+	@echo "make audit           audit the split files (no internet)"
+	@echo "make p07             P0.7 on logits/goemotions/deberta-v3-base"
 	@echo "make scaling        rerun the scaling and cost-effect studies (about 4 min)"
 
 setup:
@@ -42,3 +45,12 @@ phase0-cells:
 scaling:
 	$(PY) -m ctd.scaling grid --out results/phase0_rerun/scaling.json
 	$(PY) -m ctd.scaling diagnose --out results/phase0_rerun/cost_effect.json
+
+smoke:
+	$(PY) scripts/p00_smoke_test.py
+
+audit:
+	$(PY) scripts/p02b_verify_splits.py
+
+p07:
+	$(PY) scripts/p07_feasibility.py --logits-dir logits/goemotions/deberta-v3-base
