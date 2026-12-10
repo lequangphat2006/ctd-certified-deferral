@@ -16,6 +16,9 @@
 #   p07          P0.7  feasibility on real logits, all seeds in logits\goemotions\deberta-v3-base
 #   p07quick     P0.7  quick test (n-boot 100, no eps probe)
 #   p07c         P0.7c eps_hat multiplier calibration (input of A-012; no Eval-pool)
+#   p09/p09a     EXPLORATORY v3 (A-014): LS-PPI feasibility on GoEmotions / coverage simulation
+#   p11          EXPLORATORY v3 (A-015): two-tier guarantees on GoEmotions (--logits-dir PATH)
+#   p10,p10b-d   EXPLORATORY v3 (A-014): LoRA-rank bridge on UIT-VSFC logits (needs --peft PATH)
 #   p07b         P0.7b pool-size sensitivity sweep
 #   freeze       P0.8  dry-run of the freeze (add --confirm to write it)
 #   phase2       Phase 2 baseline comparison on the Eval-pool (needs a valid freeze; add --open-eval-pool)
@@ -55,9 +58,16 @@ switch ($Task) {
     "p07quick" { Invoke-Py (@("scripts\p07_feasibility.py", "--logits-dir", "logits\goemotions\deberta-v3-base", "--n-boot", "100", "--no-probe") + $Rest) }
     "p07c"     { Invoke-Py (@("scripts\p07c_calibrate_eps.py") + $Rest) }
     "p07b"     { Invoke-Py (@("scripts\p07b_pool_sweep.py") + $Rest) }
+    "p09"      { Invoke-Py (@("scripts\p09_lsppi_feasibility.py") + $Rest) }
+    "p09a"     { Invoke-Py (@("scripts\p09a_lsppi_simulation.py") + $Rest) }
+    "p11"      { Invoke-Py (@("scripts\p11_tiers_goemotions.py") + $Rest) }
+    "p10"      { Invoke-Py (@("scripts\p10_lora_rank_bridge.py") + $Rest) }
+    "p10b"     { Invoke-Py (@("scripts\p10b_rank_equivalence.py") + $Rest) }
+    "p10c"     { Invoke-Py (@("scripts\p10c_positive_control.py") + $Rest) }
+    "p10d"     { Invoke-Py (@("scripts\p10d_vsfc_iw_vs_lsppi.py") + $Rest) }
     "freeze"   { Invoke-Py (@("scripts\p08_freeze.py") + $Rest) }
     "phase2"   { Invoke-Py (@("scripts\p2_baseline_comparison.py") + $Rest) }
     default {
-        Get-Content $MyInvocation.MyCommand.Path | Select-Object -First 24 | ForEach-Object { $_ -replace '^# ?', '' }
+        Get-Content $MyInvocation.MyCommand.Path | Select-Object -First 30 | ForEach-Object { $_ -replace '^# ?', '' }
     }
 }

@@ -1,0 +1,68 @@
+
+=== xlmr  primary scenario tvd=0.2 tail_boost; ref rank 8; 16 seeds ===
+  acc (margin 0.01):
+    rank  1 - 8: diff +0.0001  90%CI [-0.0013,+0.0014]  TOST p_holm <0.0001  EQUIVALENT
+    rank  4 - 8: diff +0.0032  90%CI [+0.0020,+0.0044]  TOST p_holm <0.0001  EQUIVALENT
+    rank 16 - 8: diff +0.0014  90%CI [+0.0006,+0.0023]  TOST p_holm <0.0001  EQUIVALENT
+    rank 32 - 8: diff -0.0000  90%CI [-0.0013,+0.0011]  TOST p_holm <0.0001  EQUIVALENT
+  min_ub (margin 0.01):
+    rank  1 - 8: diff +0.0018  90%CI [-0.0002,+0.0037]  TOST p_holm <0.0001  EQUIVALENT
+    rank  4 - 8: diff +0.0021  90%CI [-0.0001,+0.0042]  TOST p_holm <0.0001  EQUIVALENT
+    rank 16 - 8: diff +0.0016  90%CI [-0.0001,+0.0033]  TOST p_holm <0.0001  EQUIVALENT
+    rank 32 - 8: diff +0.0024  90%CI [+0.0011,+0.0038]  TOST p_holm <0.0001  EQUIVALENT
+  cert_0.04 (margin 0.2):
+    rank  1 - 8: diff -0.0417  90%CI [-0.1042,+0.0208]  TOST p_holm <0.0001  EQUIVALENT
+    rank  4 - 8: diff -0.0625  90%CI [-0.1250,-0.0208]  TOST p_holm <0.0001  EQUIVALENT
+    rank 16 - 8: diff -0.0417  90%CI [-0.1042,+0.0208]  TOST p_holm <0.0001  EQUIVALENT
+    rank 32 - 8: diff -0.0417  90%CI [-0.1042,+0.0208]  TOST p_holm <0.0001  EQUIVALENT
+  cert_0.045 (margin 0.2):
+    rank  1 - 8: diff -0.2292  90%CI [-0.3542,-0.0833]  TOST p_holm 0.904  not shown equivalent
+    rank  4 - 8: diff -0.1042  90%CI [-0.2708,+0.0625]  TOST p_holm 0.621  not shown equivalent
+    rank 16 - 8: diff -0.1250  90%CI [-0.2500,-0.0000]  TOST p_holm 0.621  not shown equivalent
+    rank 32 - 8: diff -0.1875  90%CI [-0.3333,-0.0417]  TOST p_holm 0.904  not shown equivalent
+  cert_0.05 (margin 0.2):
+    rank  1 - 8: diff +0.0208  90%CI [-0.1458,+0.1875]  TOST p_holm 0.162  not shown equivalent
+    rank  4 - 8: diff -0.1250  90%CI [-0.3125,+0.0427]  TOST p_holm 0.504  not shown equivalent
+    rank 16 - 8: diff -0.0833  90%CI [-0.2292,+0.0625]  TOST p_holm 0.302  not shown equivalent
+    rank 32 - 8: diff -0.1875  90%CI [-0.2917,-0.0833]  TOST p_holm 0.504  not shown equivalent
+  cert_0.06 (margin 0.2):
+    rank  1 - 8: diff -0.0208  90%CI [-0.0625,+0.0000]  TOST p_holm <0.0001  EQUIVALENT
+    rank  4 - 8: diff -0.0208  90%CI [-0.0625,+0.0000]  TOST p_holm <0.0001  EQUIVALENT
+    rank 16 - 8: diff -0.0208  90%CI [-0.0625,+0.0000]  TOST p_holm <0.0001  EQUIVALENT
+    rank 32 - 8: diff +0.0000  90%CI [+0.0000,+0.0000]  TOST p_holm <0.0001  EQUIVALENT
+  means by rank: {1: {'acc': 0.9427, 'min_ub': 0.0484}, 4: {'acc': 0.9458, 'min_ub': 0.0487}, 8: {'acc': 0.9426, 'min_ub': 0.0466}, 16: {'acc': 0.9441, 'min_ub': 0.0482}, 32: {'acc': 0.9426, 'min_ub': 0.049}}
+  Spearman over files: min_ub~acc -0.05, min_ub~NLL +0.12
+
+=== phobert  primary scenario tvd=0.2 tail_boost; ref rank 8; 16 seeds ===
+  acc (margin 0.01):
+    rank  1 - 8: diff -0.0000  90%CI [-0.0008,+0.0009]  TOST p_holm <0.0001  EQUIVALENT
+    rank  4 - 8: diff +0.0003  90%CI [-0.0007,+0.0013]  TOST p_holm <0.0001  EQUIVALENT
+    rank 16 - 8: diff +0.0001  90%CI [-0.0008,+0.0008]  TOST p_holm <0.0001  EQUIVALENT
+    rank 32 - 8: diff +0.0010  90%CI [+0.0004,+0.0016]  TOST p_holm <0.0001  EQUIVALENT
+  min_ub (margin 0.01):
+    rank  1 - 8: diff -0.0002  90%CI [-0.0014,+0.0009]  TOST p_holm <0.0001  EQUIVALENT
+    rank  4 - 8: diff -0.0008  90%CI [-0.0024,+0.0007]  TOST p_holm <0.0001  EQUIVALENT
+    rank 16 - 8: diff +0.0001  90%CI [-0.0009,+0.0012]  TOST p_holm <0.0001  EQUIVALENT
+    rank 32 - 8: diff +0.0003  90%CI [-0.0010,+0.0016]  TOST p_holm <0.0001  EQUIVALENT
+  cert_0.04 (margin 0.2):
+    rank  1 - 8: diff -0.0208  90%CI [-0.0625,+0.0000]  TOST p_holm <0.0001  EQUIVALENT
+    rank  4 - 8: diff -0.0208  90%CI [-0.0625,+0.0000]  TOST p_holm <0.0001  EQUIVALENT
+    rank 16 - 8: diff -0.0208  90%CI [-0.0625,+0.0000]  TOST p_holm <0.0001  EQUIVALENT
+    rank 32 - 8: diff -0.0208  90%CI [-0.0625,+0.0000]  TOST p_holm <0.0001  EQUIVALENT
+  cert_0.045 (margin 0.2):
+    rank  1 - 8: diff -0.0208  90%CI [-0.0833,+0.0417]  TOST p_holm <0.0001  EQUIVALENT
+    rank  4 - 8: diff +0.0833  90%CI [-0.0417,+0.2083]  TOST p_holm 0.066  not shown equivalent
+    rank 16 - 8: diff +0.0417  90%CI [-0.0417,+0.1458]  TOST p_holm 0.011  EQUIVALENT
+    rank 32 - 8: diff +0.0000  90%CI [-0.0625,+0.0625]  TOST p_holm <0.0001  EQUIVALENT
+  cert_0.05 (margin 0.2):
+    rank  1 - 8: diff +0.1042  90%CI [-0.0417,+0.2708]  TOST p_holm 0.322  not shown equivalent
+    rank  4 - 8: diff +0.1250  90%CI [-0.0625,+0.3125]  TOST p_holm 0.322  not shown equivalent
+    rank 16 - 8: diff +0.0417  90%CI [-0.0833,+0.1667]  TOST p_holm 0.119  not shown equivalent
+    rank 32 - 8: diff -0.0417  90%CI [-0.1875,+0.1250]  TOST p_holm 0.124  not shown equivalent
+  cert_0.06 (margin 0.2):
+    rank  1 - 8: diff +0.0208  90%CI [+0.0000,+0.0625]  TOST p_holm <0.0001  EQUIVALENT
+    rank  4 - 8: diff +0.0208  90%CI [+0.0000,+0.0625]  TOST p_holm <0.0001  EQUIVALENT
+    rank 16 - 8: diff +0.0208  90%CI [+0.0000,+0.0625]  TOST p_holm <0.0001  EQUIVALENT
+    rank 32 - 8: diff +0.0000  90%CI [-0.0417,+0.0417]  TOST p_holm <0.0001  EQUIVALENT
+  means by rank: {1: {'acc': 0.9456, 'min_ub': 0.0496}, 4: {'acc': 0.9459, 'min_ub': 0.049}, 8: {'acc': 0.9456, 'min_ub': 0.0498}, 16: {'acc': 0.9457, 'min_ub': 0.05}, 32: {'acc': 0.9466, 'min_ub': 0.0501}}
+  Spearman over files: min_ub~acc -0.06, min_ub~NLL -0.02

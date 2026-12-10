@@ -1,0 +1,76 @@
+{
+ "created_utc": "2026-12-09T16:01:18Z",
+ "args": {
+  "logits": null,
+  "logits_dir": "logits\\goemotions\\deberta-v3-base",
+  "splits": "C:\\Users\\lequa\\Desktop\\ctd-certified-deferral\\splits",
+  "u_size": 1000,
+  "pool_n": null,
+  "n_boot": 500,
+  "eps_mult": 1.0,
+  "reps": 1,
+  "tvds": [
+   0.0,
+   0.2,
+   0.4
+  ],
+  "shapes": [
+   "random",
+   "tail_boost"
+  ],
+  "costs": [
+   "C0",
+   "C1",
+   "C2"
+  ],
+  "rules": [
+   "mult1.5",
+   "mult2",
+   "gamma0.25",
+   "gamma0.5"
+  ],
+  "no_probe": false,
+  "out": "C:\\Users\\lequa\\Desktop\\ctd-certified-deferral\\results\\p07",
+  "tag": null
+ },
+ "files": [
+  "logits\\goemotions\\deberta-v3-base\\seed0.npz",
+  "logits\\goemotions\\deberta-v3-base\\seed1.npz",
+  "logits\\goemotions\\deberta-v3-base\\seed2.npz",
+  "logits\\goemotions\\deberta-v3-base\\seed3.npz",
+  "logits\\goemotions\\deberta-v3-base\\seed4.npz",
+  "logits\\goemotions\\deberta-v3-base\\seed5.npz",
+  "logits\\goemotions\\deberta-v3-base\\seed6.npz",
+  "logits\\goemotions\\deberta-v3-base\\seed7.npz",
+  "logits\\goemotions\\deberta-v3-base\\seed8.npz",
+  "logits\\goemotions\\deberta-v3-base\\seed9.npz"
+ ],
+ "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+ "platform": "Windows-11-10.0.26200-SP0",
+ "numpy": "2.0.2",
+ "temperatures": {
+  "0": 1.0852777489433796,
+  "1": 1.0593958182652266,
+  "2": 1.141397204058381,
+  "3": 1.075186860295765,
+  "4": 1.1224102128816154,
+  "5": 1.1673641979527936,
+  "6": 1.175303966006101,
+  "7": 1.1695745038684244,
+  "8": 1.1225987084875555,
+  "9": 1.2514099066515585
+ },
+ "logits_sha256": {
+  "0": "4dd55d977c7da409bd2d12fd46d590de83698540c0d2d03552dd4b31ecee5bc9",
+  "1": "2af387e3af7d6fb81741833917c98072f7a04685f7d73f0d5f36a54f94336cde",
+  "2": "7b56921230cb3d38127a2648cb379870fb8b04d39cf9e769a1c251ab592b0602",
+  "3": "f2ba6385567209887f43fd8e3b586d58cedd3cf28873cef9f3ef03649a4d8292",
+  "4": "3a5e797ca69c8684bd8a88cc1ea5062cf42b96f32b87fa6f4e80930599da4963",
+  "5": "d7bf9ec3953be0ef80e390b6df098cc2195c56b3b70665d0cf4b490ad9e1bff3",
+  "6": "4a6ced166999f0841071ad08b41a253f9dd5146d72b001b31d638accf537e4ad",
+  "7": "a3917a4c5b27be91f4443bb276328e464e2fc807d72b0767b75f1cbc262da57d",
+  "8": "76ab176c1fb9d902a7cacd5335a294b4295117e50437b7dd4283c956cebc789c",
+  "9": "5f8141a3a7264238c551e2b8998faead98f5f34c83d4d83c0e46e2422c5b8e9b"
+ },
+ "eval_pool_opened": false
+}

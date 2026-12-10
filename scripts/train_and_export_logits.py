@@ -84,7 +84,7 @@ def train_one(a, rec, splits, split_sha, seed):
         output_dir=os.path.join(a.work_dir, f"{ds_name}_seed{seed}"), learning_rate=a.lr,
         per_device_train_batch_size=per_dev, per_device_eval_batch_size=128, num_train_epochs=a.epochs,
         weight_decay=0.01, warmup_steps=warmup_steps, lr_scheduler_type="linear",
-        eval_strategy="epoch", save_strategy="epoch", save_total_limit=1,
+        eval_strategy="epoch", save_strategy="epoch", save_total_limit=1, save_only_model=True,
         load_best_model_at_end=True, metric_for_best_model="eval_loss", greater_is_better=False,
         fp16=fp16, seed=seed, data_seed=seed, report_to="none", dataloader_num_workers=2)
     import dataclasses
@@ -120,10 +120,18 @@ def train_one(a, rec, splits, split_sha, seed):
         return lg, np.array(sets[name]["label"])
 
     out = {k: predict(k) for k in sets}
-    return out, dict(train_seconds=train_secs, fp16=fp16, n_gpu=n_gpu, per_device_batch=per_dev,
+    info = dict(train_seconds=train_secs, fp16=fp16, n_gpu=n_gpu, per_device_batch=per_dev,
                      best_metric=float(trainer.state.best_metric) if trainer.state.best_metric is not None else None,
                      best_checkpoint=str(trainer.state.best_model_checkpoint),
                      versions=dict(torch=torch.__version__, transformers=transformers.__version__))
+    # free disk (Kaggle /kaggle/working is limited to ~20 GB; a failed seed 8 was caused by checkpoints piling up) and GPU memory
+    import shutil
+    shutil.rmtree(args.output_dir, ignore_errors=True)
+    del trainer, model
+    import gc
+    gc.collect()
+    torch.cuda.empty_cache()
+    return out, info
 
 
 def main():

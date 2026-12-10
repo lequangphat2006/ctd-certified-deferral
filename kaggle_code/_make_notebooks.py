@@ -36,13 +36,15 @@ def restore_from_inputs(sub):
     """Copy 'logits' or 'splits' from an attached Kaggle input into WORK. Only folders that really hold data count
     (the code dataset itself contains empty placeholder folders with the same names)."""
     marker = {"logits": "seed*.npz", "splits": "split_ids.json"}[sub]
-    for p in glob.glob(f"/kaggle/input/**/{sub}", recursive=True):
+    found = False
+    for p in glob.glob(f"/kaggle/input/**/{sub}", recursive=True):       # copy from ALL inputs that hold data (merge)
         if os.path.isdir(p) and glob.glob(os.path.join(p, "**", marker), recursive=True):
             shutil.copytree(p, os.path.join(WORK, sub), dirs_exist_ok=True)
             print("restored", sub, "from", p)
-            return True
-    print("nothing to restore for", sub)
-    return False
+            found = True
+    if not found:
+        print("nothing to restore for", sub)
+    return found
 
 def pack(zip_name, *folders):
     """Zip folders of WORK into /kaggle/working/<zip_name>.zip (download it from the Output tab)."""
@@ -148,6 +150,7 @@ sh(f"python scripts/p02b_verify_splits.py --datasets {DATASET}")'''),
 assert torch.cuda.is_available(), "No GPU: set Accelerator to GPU T4 x2 in the notebook settings"
 print("GPUs:", torch.cuda.device_count())'''),
         code('''for s in SEEDS:
+    sh("df -h /kaggle/working | tail -1")
     sh(f"python scripts/train_and_export_logits.py --dataset {DATASET} --model {MODEL} --seeds {s}" + (" --fp32" if FP32 else ""))'''),
         code('''import glob, json
 for m in sorted(glob.glob(f"logits/{DATASET}/*/seed*.meta.json")):

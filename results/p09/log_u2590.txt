@@ -1,0 +1,24 @@
+  seed done, 40 rows, 37s
+  seed done, 80 rows, 74s
+  seed done, 119 rows, 111s
+  seed done, 156 rows, 149s
+  seed done, 192 rows, 189s
+  seed done, 232 rows, 225s
+  seed done, 272 rows, 262s
+  seed done, 312 rows, 299s
+  seed done, 351 rows, 335s
+  seed done, 391 rows, 380s
+
+LS-PPI vs IW  (U=2590, pool=2590, eps_mult=1.107); cells: certified / evaluated
+  gamma0.25 tvd 0.0: LS-PPI   0/ 20   IW   0/ 20
+  gamma0.25 tvd 0.2: LS-PPI   0/ 40   IW   0/ 40
+  gamma0.25 tvd 0.4: LS-PPI   0/ 40   IW   0/ 40
+  gamma0.5  tvd 0.0: LS-PPI   3/ 20   IW   3/ 20
+  gamma0.5  tvd 0.2: LS-PPI   0/ 40   IW   0/ 40
+  gamma0.5  tvd 0.4: LS-PPI   0/ 40   IW   0/ 40
+  mult1.5   tvd 0.0: LS-PPI   0/ 20   IW   0/ 20
+  mult1.5   tvd 0.2: LS-PPI   0/ 40   IW   0/ 40
+  mult1.5   tvd 0.4: LS-PPI   0/ 40   IW   0/ 40
+  mult2     tvd 0.0: LS-PPI   9/ 20   IW   9/ 20
+  mult2     tvd 0.2: LS-PPI   0/ 36   IW   0/ 36
+  mult2     tvd 0.4: LS-PPI   0/ 35   IW   0/ 35

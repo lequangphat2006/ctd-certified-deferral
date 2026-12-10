@@ -1,0 +1,17 @@
+{
+ "oracle_eps": {
+  "violation_rate": 0.0,
+  "min_margin_mean": 0.049500736698737974,
+  "reps": 200
+ },
+ "eps_half": {
+  "violation_rate": 0.0,
+  "min_margin_mean": 0.041603654379907005,
+  "reps": 200
+ },
+ "eps_zero": {
+  "violation_rate": 0.0,
+  "min_margin_mean": 0.033985799907503195,
+  "reps": 200
+ }
+}

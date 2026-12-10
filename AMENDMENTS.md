@@ -194,3 +194,38 @@ Bugs may always be fixed; rerun every affected result. If a decision relies on t
 - Steps to rerun: delete synthetic logits -> train seeds 1-9 -> `run.ps1 p07` (10 seeds) -> `run.ps1 p07c` -> A-012 -> A-013 -> verify literature -> `run.ps1 freeze --confirm` -> Phase 2 once.
 - Config version: v2.0 remains a draft.
 - Result status: pilot exploratory; nothing official yet.
+
+
+## A-014 — CTD v3 redesign: LS-PPI certificate and LoRA-rank bridge (EXPLORATORY, post-hoc)
+- Date: 2026-12-10. Tier: 0 (changes the certificate). Status: **DRAFT, exploratory, not frozen, not adopted.**
+- Trigger: A-011 left the v2 protocol with 0/600 certified cells on 10 real seeds (GoEmotions, U=1000).
+- Change proposed: replace the importance-weighted EB certificate by the label-shift rectified (LS-PPI) certificate of `docs/CTD_V3_METHOD.md`
+  (`src/ctd/lsppi.py`), with a rigorous U split (A: w_hat, pi_hat, eps_hat; B: mean of h), betting bounds, Pareto fixed-sequence testing.
+- Everything below was designed AFTER seeing the NC results and the seed-0 pilot; it is post-hoc. Post-hoc choices to disclose: the r* grid of
+  `p10` (0.04-0.06, picked after a 2-file pilot), eps_mult (1.107 for GoEmotions from p07c; 1.0 for VSFC, NOT calibrated), delta split (0.03/0.03/0.04), primary scenario of p10b.
+- Evidence so far (no Eval-pool contact):
+  * simulation (p09a, 3 x 200 replicates): 0 violations of UB >= true risk (conservative);
+  * GoEmotions K=7, 10 seeds: U=1000 LS-PPI 2/393 vs IW 1/393; U=2590 12/391 vs 12/391 -> **no gain, still essentially infeasible under shift**;
+  * VSFC K=3 XLM-R rank 8, 16 seeds: LS-PPI 183/640 vs IW 19/640;
+  * positive control: logit noise sigma=1,2,3 lowers accuracy 0.4/2.8/9.0 points and raises min_ub 0.0039/0.024/0.053 -> min_ub reacts to degradation;
+  * rank bridge: min_ub and accuracy TOST-equivalent (margin 0.01) across ranks 1,4,16,32 vs 8 for XLM-R and PhoBERT; certification rates at r* in {0.045, 0.05} are not shown equivalent (discreteness, 16 seeds).
+- Required before adoption: (1) literature check completed by the author (STATUS: DONE); (2) A3 coverage study for VSFC and for the v3 eps usage; (3) confirmation on data not used in design
+  (fresh dataset such as Banking77 or a second Vietnamese set) under a frozen design; (4) decision by the supervisor. The Eval-pool stays closed.
+- Result status: exploratory.
+
+
+## A-015 — CTD two-tier guarantees (Tier S safety / Tier E efficiency / Tier C aggregate) (EXPLORATORY, post-hoc, DRAFT)
+- Date: 2026-12-10. Tier: 0 (changes the headline claim). Status: draft, not frozen, not adopted. Supersedes the headline of A-014 if adopted (A-014 becomes Tier C).
+- Motivation: the aggregate-risk certificate needs the target prior (eps, A3) and is infeasible on GoEmotions-7 (A-014 results). Class-conditional quantities are invariant under label shift.
+- Design (src/ctd/tiers.py; docs/CTD_V3_METHOD.md section 7): Tier S = Mondrian conformal sets, P(y in C(x)|y=k) >= 1-beta_k, hence P(auto wrong | y=k) <= beta_k, no prior estimate; Tier E = betting UCB of the target workload from the unlabeled sample.
+- Model: variant A only (GoEmotions training data only; user decision 2026-12-10). External emotion datasets are NOT used. D_w, D_grid, D_cert, Eval-pool unchanged. For Tier S thresholds D_grid and D_cert are pooled (D_cal).
+- Post-hoc choices to disclose: beta_H grid {0.05, 0.10, 0.20}, beta_other = 0.20, shortlist size kmax=3, baselines chosen after seeing A-014, ensemble of the 10 seeds as an extra model.
+- Results (10 seeds, target = U-pool rows, Eval-pool closed; results/p11): see results/p11/summary_*.txt.
+  * Worst H-class auto-error at TVD 0: Mondrian 0.037 / 0.090 / 0.172 for beta_H 0.05 / 0.10 / 0.20 (within the nominal levels on average; single seeds exceed in 1/10, 2/10, 0/10 because the smallest target class has 31 rows);
+    marginal conformal 0.383 at beta_H=0.20 (violates), weighted conformal violates for the ensemble at 0.20 under shift; softmax threshold has no guarantee and 40-70% more workload.
+  * Workload (C_S=0.1, C_D=0.2): Mondrian 0.091 / 0.058 / 0.035 versus softmax threshold 0.127 / 0.106 / 0.076 at TVD 0; the 10-seed ensemble lowers it by about 9-18%.
+  * Marginal conformal is NOT dominated at beta_H 0.05-0.10 (similar workload, also within nominal there); the benefit of Mondrian is the guarantee for rare classes, not lower workload in every cell.
+  * Calibration-conditional (PAC, delta=0.1) variant: valid by construction, but with about 70 labeled disgust/fear rows it costs workload 0.160 at beta_H=0.05 (defer 60%), 0.086 at 0.10, 0.050 at 0.20 -> the labeled budget of rare classes is the practical lever.
+  * Tier E: the upper bound covers the true workload in 131/132 cells (132/132 with PAC thresholds); mean gap 0.008.
+- Not yet done: A3-free check of the label-shift assumption on real data, a labeled-budget curve for rare classes, stratified re-split with more disgust/fear rows (needs retraining), confirmation on a second dataset (UIT-VSMEC proposed), literature check.
+- Eval-pool opened: no. Result status: exploratory.

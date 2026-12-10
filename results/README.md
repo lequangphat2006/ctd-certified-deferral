@@ -16,3 +16,10 @@ Synthetic smoke-test output goes to `smoke/` (git-ignored) and must never be rep
 
 ## Pilot folders (A-011)
 `pilot_seed0/` and `pilot_phase2_seed0_EXPLORATORY/` hold one-seed outputs. They are not results. Official outputs: `p07/` (10 seeds), `p07c/`, `p07b_pool_sweep/` (sensitivity only), `phase2/` (once, after a valid freeze).
+
+## v3 exploratory results (A-014; no Eval-pool contact)
+* `lsppi_sim/` coverage simulation of the LS-PPI certificate (scripts/p09a).
+* `p09/` GoEmotions 10 seeds, LS-PPI vs IW at U=1000 and U=2590 (pool 2590). Negative/neutral result: no meaningful gain on K=7.
+* `p10/` LoRA-rank bridge on UIT-VSFC logits: `bridge_*.json`, `rank_equivalence.txt/json`, `positive_control_r8.*`, `iw_vs_lsppi_xlmr_r8.*`.
+All of these are post-hoc / exploratory (see AMENDMENTS A-014).
+* `p11/` two-tier guarantees on GoEmotions (A-015 draft): `tiers_goemotions*.json`, `summary_standard.txt`, `summary_pac0.1.txt`.
