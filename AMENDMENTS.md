@@ -229,3 +229,20 @@ Bugs may always be fixed; rerun every affected result. If a decision relies on t
   * Tier E: the upper bound covers the true workload in 131/132 cells (132/132 with PAC thresholds); mean gap 0.008.
 - Not yet done: A3-free check of the label-shift assumption on real data, a labeled-budget curve for rare classes, stratified re-split with more disgust/fear rows (needs retraining), confirmation on a second dataset (UIT-VSMEC proposed), literature check.
 - Eval-pool opened: no. Result status: exploratory.
+
+
+### A-012  (2026-12-11)
+- Tier: 1 (replaces the VOID A-007).
+- Decision: eps_hat multiplier m = 1.107, from `p07c` on 10 real seeds (D_grid and U only; 250 independent draws). Coverage of eps_true was 0.884 at m = 1 and 0.960 after applying m.
+- Limitation (stated, not hidden): the cell TVD 0.4 / random stays at 0.88 after m, below the 0.90 floor.
+- Scope: m is used by the aggregate-risk certificate only (IW-EB, and Tier C of A-014/A-015). The two-tier guarantees S and E of A-015 do not use eps.
+- Eval-pool opened: no.
+- Result status: recorded.
+
+### A-013  (2026-12-11)
+- Tier: 0 (replaces the VOID A-008).
+- Evidence: P0.7 on 10 real seeds, GoEmotions K=7, U=1000, n_boot 500, m=1.0: 0/600 CTD rows certified; all four r* rules are NO-GO (certifiable cells 0/6, 0/6, 0/5, 0/4, as in the P0.7 log).
+- Applying the pre-committed procedure of A-011: ties go to gamma0.5 by convention, and because every rule is NO-GO the headline of the v2 aggregate-risk design is the negative feasibility result.
+- Consequence: no Phase 2 is run under the v2 certificate. Phase 2 will be defined by a later, pre-registered amendment (A-016).
+- Eval-pool opened: no.
+- Result status: negative result.
