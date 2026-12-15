@@ -1,43 +1,48 @@
-# CTD: Certified Three-Way Deferral under Estimated Label Shift
+# CTD: Certified Three-Way Deferral (module M07 of an adaptive modular system)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24962942.svg)](https://doi.org/10.5281/zenodo.24962942)
 [![OSF Preregistration](https://img.shields.io/badge/OSF-Preregistration-blue)](https://doi.org/10.17605/OSF.IO/4C59A)
 
-A research repository for a cost-sensitive **Auto / Shortlist / Defer** policy whose deployment risk is **certified with
-finite-sample guarantees** when the label distribution has shifted and is only known through a small unlabeled sample.
-The empirical focus is a *feasibility analysis*: where certification is possible, where it is not (NC = not certifiable), and
-which error term is the bottleneck.
+A research repository for a cost-sensitive **Auto / Shortlist / Defer** policy whose error is **certified with finite-sample guarantees**.
+Since v4 the repository is organised as a *module* (`M07-CTD`): a guarantee layer that sees only calibrated probabilities, plus adapters (datasets) and scorers (models).
+The security pilot is **PhishVN** (URLs listed by a Vietnamese anti-fraud feed); GoEmotions is the secondary domain of the v3 line.
 
-> **Status (2026-12-09): corrected after an external review (AMENDMENTS.md A-006).** Phase 0 on synthetic data is intact. **All earlier real-data results were
-> deleted** (leaky GoEmotions split, logits that did not match the training code, untrained Banking77 model). The real-data pipeline has been rewritten and tested on
-> synthetic logits only; **no real logits exist in this archive yet**. Nothing here says anything about real classifiers until you rerun P0.2 -> P0.7.
-> Configuration v2.0 is a draft: the freeze (`scripts/p08_freeze.py`) has not been made and the Eval-pool of the corrected pipeline is closed.
+> **Status (2026-12-14): v4 reframing, EXPLORATORY.** A-016 (DRAFT, appended to AMENDMENTS.md) is not frozen. The PhishVN `final` rows and the GoEmotions Eval-pool are **closed**.
+> Literature check: **PENDING** (`docs/LITERATURE_CHECK.md`); novelty is not established.
+> Headline exploratory result (dev rows only): the class-conditional guarantee holds under exchangeability (control 0.949 coverage at 0.95) but **fails for the `listed`
+> class under the natural temporal shift of the dataset** (auto-error 0.187 vs target 0.05, 10/10 partition seeds). See `docs/PHISHVN_PROTOCOL.md` section 5.
+> Claims are limited to natural source/temporal shift; nothing is claimed about adaptive attackers.
+> The label means "listed by an anti-fraud feed", not "phishing".
 
-## What is in the box
+## Where things live (one responsibility per folder; details in `docs/ARCHITECTURE.md`)
 
-| Path | Content |
+| Path | Responsibility |
 |---|---|
-| `docs/` | PROPOSAL, SPEC (consolidated protocol), PHASE0 prereg and findings, DATA_FORMAT, ENVIRONMENT, `LITERATURE_CHECK.md` (template, not done), `P07_FINDINGS_TEMPLATE.md` |
-| `configs/ctd_config_v2.0.yaml` | machine-readable configuration |
-| `AMENDMENTS.md` | change log incl. A-006 (retractions) and planned A-007 to A-010 |
-| `src/ctd/phase0.py`, `scaling.py` | synthetic world, policy, certificate, H1-H5 (unchanged logic) |
-| `src/ctd/realdata.py` | leak-free splits and their audit, logits loading, scenarios, eps threshold probe, NC diagnostics |
-| `scripts/` | p00 smoke test, p01, p02, p02b, training export, p07, p07b, p08 freeze, p2 Eval-pool comparison; `scripts/windows/` PowerShell helpers |
-| `kaggle_code/` | notebooks 00-06 for Kaggle (setup, data+splits, training, P0.7, sweep, Phase 2) |
-| `results/phase0*` | Phase 0 synthetic evidence with checksums |
-| `logits/`, `splits/` | empty until you run the phases |
+| `src/ctd/contract.py`, `m07.py`, `tiers.py` | the module: `ScoreSet` in, certificate and decisions out; no data, no models |
+| `src/ctd/adapters/` | dataset -> table, deterministic leak-free roles (PhishVN) |
+| `src/ctd/scorers/` | URL string -> probabilities |
+| `src/ctd/experiments/` | wiring of adapter + scorer + module, baselines, diagnostics, the guard on `final` |
+| `src/ctd/phase0.py`, `scaling.py`, `realdata.py`, `lsppi.py`, ... | v1-v3 line (synthetic Phase 0, GoEmotions, aggregate certificate); files are not moved because AMENDMENTS cites them |
+| `scripts/` | thin entry points: `p12` roles, `p13` dev analysis, `p13b` freeze, `p14` one-time final; older `p00..p11`; `windows/run.ps1` |
+| `configs/` | `ctd_config_v4_phishvn.yaml` (draft), `ctd_config_v2.0.yaml` (v3 line) |
+| `splits/` | role files with SHA256 (no URL text) |
+| `data/` | `raw/` is git-ignored; see `data/README.md` for where to place PhishVN |
+| `results/` | outputs + provenance (`results/README.md`); `p12_phishvn`, `p13_phishvn` are v4 |
+| `docs/` | `ARCHITECTURE`, `PHISHVN_PROTOCOL`, `LITERATURE_CHECK`, `CTD_V3_METHOD`, `DATA_FORMAT`, ... |
+| `AMENDMENTS.md` | immutable change log (append only) |
+| `tests/` | unit tests (53) incl. `test_module_v4.py` |
 
-## Order of work
+## Quick start (v4, Windows PowerShell in the repo folder)
+```powershell
+.\scripts\windows\run.ps1 test                 # unit tests
+.\scripts\windows\run.ps1 p12                  # roles + partition audit  (needs data\raw\phishvn)
+.\scripts\windows\run.ps1 p13 --bronze         # dev-only Tier S/E analysis, about 6 minutes
+.\scripts\windows\run.ps1 p13b                 # freeze dry run (refuses until A-016 and the literature check are done)
+```
+Linux: `python -m unittest discover -s tests`, then `python scripts/p12_phishvn_prepare.py` etc.
 
-| Step | Where | Command / notebook | Eval-pool |
-|---|---|---|---|
-| install, tests, smoke | Windows | `scripts\windows\setup_env.ps1`, `run.ps1 test`, `run.ps1 smoke` | closed |
-| P0.1 + P0.2 (+ audit) | Kaggle (internet) | `kaggle_code/01_data_and_splits.ipynb` | closed |
-| P0.4 one seed, then Phase 1 (10 seeds) | Kaggle GPU | `02_train_goemotions_k7.ipynb` | closed (eval logits in a separate file) |
-| P0.7, P0.7b | Windows or Kaggle CPU | `run.ps1 p07`, `run.ps1 p07b` | closed |
-| A-007, A-008, literature check, freeze | by hand + `run.ps1 freeze` | edit `AMENDMENTS.md`, `docs/LITERATURE_CHECK.md` | closed |
-| Phase 2 | Windows | `run.ps1 phase2 --open-eval-pool` | opened once, logged |
-
-The full step-by-step guide (Vietnamese) is the Word file delivered with this archive.
+## Governance
+Three change tiers (see `AMENDMENTS.md`). Nothing that opens `final` rows or the Eval-pool may run before A-016 is committed AND pushed and the freeze exists.
+Every redesign after seeing results is labelled post-hoc and recorded in AMENDMENTS. Never reuse the tag `v2.0`.
 
 ## Phase 0 in five lines (synthetic data only)
 
@@ -51,7 +56,7 @@ The full step-by-step guide (Vietnamese) is the Word file delivered with this ar
 
 ![Phase 0 summary](results/phase0/phase0_summary.png)
 
-## Quick start
+## Quick start (v1-v3 line)
 
 Windows (PowerShell in the repo folder):
 ```powershell

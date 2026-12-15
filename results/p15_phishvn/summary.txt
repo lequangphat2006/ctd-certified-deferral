@@ -1,0 +1,23 @@
+PhishVN diagnostics (A-017), scorer=char_lr mask_tld=False, beta_L=0.05 beta_B=0.10, mean over 10 partition seeds, listed class
+
+A. Audit ablation on dev (the seeds re-score the SAME dev rows)
+   variant                      listed auto-err (target 0.05)   Tier E cover (nominal 0.95)
+   A-016 as published           0.187  [0.141, 0.242] n=245          0.797
+   + shuffled Tier E sample     0.187  [0.141, 0.242] n=245          0.992
+   + no scheme / no www (A-017) 0.218  [0.166, 0.273] n=245          0.992
+
+B. Label quality (gold = verified, silver = in process): share of silver among listed rows and listed auto-err, A-017 input
+   silver share of listed rows: cal 0.23 | dev 0.84
+   target                          all            gold (n)            silver (n)
+   same distribution (sel)      0.048          0.036 ( 245)          0.091 (  68)
+   dev 2023-2025                0.218          0.153 (  38)          0.229 ( 207)
+
+C. Temporal drift inside train+val (fit/cal/sel listed rows <= 2021; no dev, no final rows). exact 95% CI of the mean count (seeds re-use the same rows: the CI is optimistic)
+   same_period_cutoff2021   all    n=   227  auto-err 0.043 [0.018, 0.074]   defer 0.039   (n_cal listed 379)
+   same_period_cutoff2021   gold   n=   178  auto-err 0.034 [0.012, 0.072]   defer 0.031   (n_cal listed 379)
+   same_period_cutoff2021   silver n=    49  auto-err 0.075 [0.023, 0.196]   defer 0.069   (n_cal listed 379)
+   later_2022               all    n=   551  auto-err 0.108 [0.084, 0.138]   defer 0.072   (n_cal listed 379)
+   later_2022               gold   n=   423  auto-err 0.104 [0.077, 0.137]   defer 0.068   (n_cal listed 379)
+   later_2022               silver n=   128  auto-err 0.121 [0.073, 0.195]   defer 0.087   (n_cal listed 379)
+
+Reading guide: rows of C with the same tier isolate time from label quality.  Everything here is exploratory (A-017); no number was used to pick a method.

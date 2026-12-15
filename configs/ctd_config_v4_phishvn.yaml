@@ -1,0 +1,57 @@
+# ctd_config_v4_phishvn.yaml  (A-016 + A-017 DRAFT; not frozen)
+# Machine-readable protocol of the security-oriented reframing.  Human-readable counterpart: docs/PHISHVN_PROTOCOL.md.
+# When the two disagree, fix the disagreement and record it in AMENDMENTS.md.  Tier 0 items (data, roles, salts, levels, scorers, primary
+# analysis) must not change after `scripts/p13b_freeze_phishvn.py --confirm`.
+
+meta:
+  config_version: "4.1-draft"
+  status: draft                      # becomes `frozen` only through the freeze file (results/freeze_phishvn/FREEZE.json)
+  final_opened: false                # PhishVN `final` rows: closed
+  goemotions_eval_pool_opened: false # unchanged since A-011; the GoEmotions Eval-pool stays closed
+
+data:
+  name: PhishVN
+  version: "v3.1.1"                  # open tier, CC BY 4.0; credit NCSC Tin Nhiem Mang, ChongLuaDao, Tranco; doi:10.1016/j.dib.2026.113195
+  path: data/raw/phishvn             # git-ignored; the open archive unpacked here
+  classes: [benign, listed]          # `listed` = domain listed by an anti-fraud feed (NOT "credential phishing", datasheet section 2)
+  tiers_primary: [gold, silver]      # the dataset's own primary benchmark
+  tiers_stress: [bronze]             # ChongLuaDao / OpenPhish: community labels, 92% of positives, mostly undated: source-shift stress test only
+  dedupe: true                       # drop `drop_id` rows of url_duplicates.csv before anything else
+  model_input: url_norm              # the only column a scorer reads
+  input_normalization: strip_scheme_www   # A-017: remove the scheme and a leading www. before any scorer sees the URL (`none` = the A-016 behaviour).
+                                          # Reason: no listed row is https but 12% of benign rows are; the dataset authors ask to exclude is_https.
+
+roles:
+  fixed_salt: "ctd-v4-phishvn-test-split"     # dev/final split of the official test rows; never changes
+  part_salt_prefix: "ctd-v4-phishvn-part-"    # + partition seed -> fit/cal/sel of the official train+val rows
+  test_dev_pct: 50                            # registrable-domain buckets 0-49 of the official test = dev, 50-99 = final (closed)
+  fit_pct: 60                                 # pool buckets 0-59 fit, 60-84 cal, 85-99 sel
+  cal_pct: 25
+  seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+guarantees:
+  beta_listed: [0.02, 0.05, 0.10, 0.20]       # max miss rate of an automatic action when the URL is listed (auto-allow of a listed domain)
+  beta_benign: [0.05, 0.10]                   # max false-block rate of an automatic action when the URL is benign
+  kmax: 1                                     # K=2: no shortlist; a set of size 0 or 2 is deferred
+  c_short: 0.1
+  c_defer: 1.0                                # workload = deferral rate
+  delta_e: 0.05                               # Tier E confidence level
+  pac_delta: 0.1                              # PAC (calibration-conditional) variant, sensitivity analysis only
+
+priors:
+  grid: [0.02, 0.05, 0.30, 0.50]              # target prior of `listed` (plus `natural` = prior of the target rows); class-conditional quantities do not depend on it
+  u_size: 1000
+  u_draws: 20
+
+scorers: [char_lr, lex_gbm]
+mask_tld: [false, true]                       # true = robustness check against the .vn shortcut (P(benign | .vn) = 0.99 in the core)
+
+primary:                                      # the confirmatory analysis (A-016); everything else is secondary/exploratory
+  scorer: char_lr
+  mask_tld: false
+  beta_listed: 0.05
+  beta_benign: 0.10
+  prior: natural
+  endpoints: [auto_err_listed, defer, cov_listed]
+  endpoints_by_tier: [gold, silver]           # A-017 (proposed, author to confirm before the freeze): the primary endpoint auto_err_listed is ALSO
+                                              # reported separately for gold (verified) and silver (in process) target rows; neither is merged away.

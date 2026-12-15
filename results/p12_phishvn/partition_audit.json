@@ -1,0 +1,998 @@
+{
+ "summary": {
+  "n_raw": 53116,
+  "n_core": 18911,
+  "roles_sha256": "739d29f74717a969c4bdb87076bcde604cf1b592c62f6d2fea5f46dbe983b9b7",
+  "config": "ctd_config_v4_phishvn.yaml",
+  "fixed_roles": {
+   "dev": {
+    "n": 2820,
+    "benign": 2575,
+    "listed": 245,
+    "prior_listed": 0.08687943262411348,
+    "groups": 998,
+    "listed_year_min": 2023,
+    "listed_year_max": 2025
+   },
+   "final": {
+    "n": 1491,
+    "benign": 1250,
+    "listed": 241,
+    "prior_listed": 0.16163648558014757,
+    "groups": 949,
+    "listed_year_min": 2023,
+    "listed_year_max": 2025
+   }
+  },
+  "per_seed_n_cal_listed": [
+   524,
+   528,
+   506,
+   499,
+   519,
+   602,
+   485,
+   518,
+   496,
+   539
+  ],
+  "per_seed_n_fit_listed": [
+   1235,
+   1261,
+   1189,
+   1284,
+   1249,
+   1179,
+   1265,
+   1181,
+   1275,
+   1268
+  ],
+  "per_seed_n_sel_listed": [
+   314,
+   284,
+   378,
+   290,
+   305,
+   292,
+   323,
+   374,
+   302,
+   266
+  ],
+  "per_seed_excluded": [
+   44,
+   44,
+   44,
+   44,
+   44,
+   44,
+   44,
+   44,
+   44,
+   44
+  ]
+ },
+ "audits": {
+  "seed0": {
+   "n_rows": 18911,
+   "roles": {
+    "fit": {
+     "n": 8632,
+     "benign": 7397,
+     "listed": 1235,
+     "prior_listed": 0.1430722891566265,
+     "groups": 6096,
+     "listed_year_min": 2020,
+     "listed_year_max": 2023
+    },
+    "cal": {
+     "n": 3448,
+     "benign": 2924,
+     "listed": 524,
+     "prior_listed": 0.1519721577726218,
+     "groups": 2561,
+     "listed_year_min": 2020,
+     "listed_year_max": 2024
+    },
+    "sel": {
+     "n": 2476,
+     "benign": 2162,
+     "listed": 314,
+     "prior_listed": 0.12681744749596122,
+     "groups": 1551,
+     "listed_year_min": 2020,
+     "listed_year_max": 2024
+    },
+    "dev": {
+     "n": 2820,
+     "benign": 2575,
+     "listed": 245,
+     "prior_listed": 0.08687943262411348,
+     "groups": 998,
+     "listed_year_min": 2023,
+     "listed_year_max": 2025
+    },
+    "final": {
+     "n": 1491,
+     "benign": 1250,
+     "listed": 241,
+     "prior_listed": 0.16163648558014757,
+     "groups": 949,
+     "listed_year_min": 2023,
+     "listed_year_max": 2025
+    },
+    "excluded": {
+     "n": 44,
+     "benign": 44,
+     "listed": 0,
+     "prior_listed": 0.0,
+     "groups": 13,
+     "listed_year_min": null,
+     "listed_year_max": null
+    }
+   },
+   "groups_in_more_than_one_role": 0,
+   "benign_sources": {
+    "fit": {
+     "tranco": 3017,
+     "tinnhiem_web": 1869,
+     "tranco_vn": 1283,
+     "tinnhiem_org": 1228
+    },
+    "cal": {
+     "tranco": 1260,
+     "tinnhiem_web": 838,
+     "tranco_vn": 551,
+     "tinnhiem_org": 275
+    },
+    "sel": {
+     "tinnhiem_web": 904,
+     "tranco": 780,
+     "tranco_vn": 314,
+     "tinnhiem_org": 164
+    },
+    "dev": {
+     "tinnhiem_web": 1762,
+     "tranco": 472,
+     "tinnhiem_org": 173,
+     "tranco_vn": 168
+    },
+    "final": {
+     "tinnhiem_web": 464,
+     "tranco": 416,
+     "tinnhiem_org": 185,
+     "tranco_vn": 185
+    }
+   }
+  },
+  "seed1": {
+   "n_rows": 18911,
+   "roles": {
+    "fit": {
+     "n": 8535,
+     "benign": 7274,
+     "listed": 1261,
+     "prior_listed": 0.14774458113649677,
+     "groups": 6074,
+     "listed_year_min": 2020,
+     "listed_year_max": 2024
+    },
+    "cal": {
+     "n": 3888,
+     "benign": 3360,
+     "listed": 528,
+     "prior_listed": 0.13580246913580246,
+     "groups": 2537,
+     "listed_year_min": 2020,
+     "listed_year_max": 2023
+    },
+    "sel": {
+     "n": 2133,
+     "benign": 1849,
+     "listed": 284,
+     "prior_listed": 0.13314580403187998,
+     "groups": 1597,
+     "listed_year_min": 2020,
+     "listed_year_max": 2023
+    },
+    "dev": {
+     "n": 2820,
+     "benign": 2575,
+     "listed": 245,
+     "prior_listed": 0.08687943262411348,
+     "groups": 998,
+     "listed_year_min": 2023,
+     "listed_year_max": 2025
+    },
+    "final": {
+     "n": 1491,
+     "benign": 1250,
+     "listed": 241,
+     "prior_listed": 0.16163648558014757,
+     "groups": 949,
+     "listed_year_min": 2023,
+     "listed_year_max": 2025
+    },
+    "excluded": {
+     "n": 44,
+     "benign": 44,
+     "listed": 0,
+     "prior_listed": 0.0,
+     "groups": 13,
+     "listed_year_min": null,
+     "listed_year_max": null
+    }
+   },
+   "groups_in_more_than_one_role": 0,
+   "benign_sources": {
+    "fit": {
+     "tranco": 2977,
+     "tinnhiem_web": 2030,
+     "tranco_vn": 1297,
+     "tinnhiem_org": 970
+    },
+    "cal": {
+     "tranco": 1276,
+     "tinnhiem_web": 1084,
+     "tranco_vn": 514,
+     "tinnhiem_org": 486
+    },
+    "sel": {
+     "tranco": 804,
+     "tinnhiem_web": 497,
+     "tranco_vn": 337,
+     "tinnhiem_org": 211
+    },
+    "dev": {
+     "tinnhiem_web": 1762,
+     "tranco": 472,
+     "tinnhiem_org": 173,
+     "tranco_vn": 168
+    },
+    "final": {
+     "tinnhiem_web": 464,
+     "tranco": 416,
+     "tinnhiem_org": 185,
+     "tranco_vn": 185
+    }
+   }
+  },
+  "seed2": {
+   "n_rows": 18911,
+   "roles": {
+    "fit": {
+     "n": 8949,
+     "benign": 7760,
+     "listed": 1189,
+     "prior_listed": 0.13286400715163704,
+     "groups": 6098,
+     "listed_year_min": 2020,
+     "listed_year_max": 2024
+    },
+    "cal": {
+     "n": 3187,
+     "benign": 2681,
+     "listed": 506,
+     "prior_listed": 0.15877000313774708,
+     "groups": 2540,
+     "listed_year_min": 2020,
+     "listed_year_max": 2024
+    },
+    "sel": {
+     "n": 2420,
+     "benign": 2042,
+     "listed": 378,
+     "prior_listed": 0.15619834710743802,
+     "groups": 1570,
+     "listed_year_min": 2020,
+     "listed_year_max": 2023
+    },
+    "dev": {
+     "n": 2820,
+     "benign": 2575,
+     "listed": 245,
+     "prior_listed": 0.08687943262411348,
+     "groups": 998,
+     "listed_year_min": 2023,
+     "listed_year_max": 2025
+    },
+    "final": {
+     "n": 1491,
+     "benign": 1250,
+     "listed": 241,
+     "prior_listed": 0.16163648558014757,
+     "groups": 949,
+     "listed_year_min": 2023,
+     "listed_year_max": 2025
+    },
+    "excluded": {
+     "n": 44,
+     "benign": 44,
+     "listed": 0,
+     "prior_listed": 0.0,
+     "groups": 13,
+     "listed_year_min": null,
+     "listed_year_max": null
+    }
+   },
+   "groups_in_more_than_one_role": 0,
+   "benign_sources": {
+    "fit": {
+     "tranco": 3030,
+     "tinnhiem_web": 2644,
+     "tranco_vn": 1248,
+     "tinnhiem_org": 838
+    },
+    "cal": {
+     "tranco": 1264,
+     "tinnhiem_web": 557,
+     "tranco_vn": 543,
+     "tinnhiem_org": 317
+    },
+    "sel": {
+     "tranco": 763,
+     "tinnhiem_org": 512,
+     "tinnhiem_web": 410,
+     "tranco_vn": 357
+    },
+    "dev": {
+     "tinnhiem_web": 1762,
+     "tranco": 472,
+     "tinnhiem_org": 173,
+     "tranco_vn": 168
+    },
+    "final": {
+     "tinnhiem_web": 464,
+     "tranco": 416,
+     "tinnhiem_org": 185,
+     "tranco_vn": 185
+    }
+   }
+  },
+  "seed3": {
+   "n_rows": 18911,
+   "roles": {
+    "fit": {
+     "n": 9302,
+     "benign": 8018,
+     "listed": 1284,
+     "prior_listed": 0.13803483121909266,
+     "groups": 6163,
+     "listed_year_min": 2020,
+     "listed_year_max": 2024
+    },
+    "cal": {
+     "n": 3469,
+     "benign": 2970,
+     "listed": 499,
+     "prior_listed": 0.14384548861343327,
+     "groups": 2600,
+     "listed_year_min": 2020,
+     "listed_year_max": 2023
+    },
+    "sel": {
+     "n": 1785,
+     "benign": 1495,
+     "listed": 290,
+     "prior_listed": 0.16246498599439776,
+     "groups": 1445,
+     "listed_year_min": 2020,
+     "listed_year_max": 2024
+    },
+    "dev": {
+     "n": 2820,
+     "benign": 2575,
+     "listed": 245,
+     "prior_listed": 0.08687943262411348,
+     "groups": 998,
+     "listed_year_min": 2023,
+     "listed_year_max": 2025
+    },
+    "final": {
+     "n": 1491,
+     "benign": 1250,
+     "listed": 241,
+     "prior_listed": 0.16163648558014757,
+     "groups": 949,
+     "listed_year_min": 2023,
+     "listed_year_max": 2025
+    },
+    "excluded": {
+     "n": 44,
+     "benign": 44,
+     "listed": 0,
+     "prior_listed": 0.0,
+     "groups": 13,
+     "listed_year_min": null,
+     "listed_year_max": null
+    }
+   },
+   "groups_in_more_than_one_role": 0,
+   "benign_sources": {
+    "fit": {
+     "tranco": 3064,
+     "tinnhiem_web": 2730,
+     "tranco_vn": 1303,
+     "tinnhiem_org": 921
+    },
+    "cal": {
+     "tranco": 1295,
+     "tinnhiem_org": 579,
+     "tinnhiem_web": 568,
+     "tranco_vn": 528
+    },
+    "sel": {
+     "tranco": 698,
+     "tranco_vn": 317,
+     "tinnhiem_web": 313,
+     "tinnhiem_org": 167
+    },
+    "dev": {
+     "tinnhiem_web": 1762,
+     "tranco": 472,
+     "tinnhiem_org": 173,
+     "tranco_vn": 168
+    },
+    "final": {
+     "tinnhiem_web": 464,
+     "tranco": 416,
+     "tinnhiem_org": 185,
+     "tranco_vn": 185
+    }
+   }
+  },
+  "seed4": {
+   "n_rows": 18911,
+   "roles": {
+    "fit": {
+     "n": 8922,
+     "benign": 7673,
+     "listed": 1249,
+     "prior_listed": 0.13999103340058283,
+     "groups": 6167,
+     "listed_year_min": 2020,
+     "listed_year_max": 2024
+    },
+    "cal": {
+     "n": 3769,
+     "benign": 3250,
+     "listed": 519,
+     "prior_listed": 0.13770230830459007,
+     "groups": 2521,
+     "listed_year_min": 2020,
+     "listed_year_max": 2024
+    },
+    "sel": {
+     "n": 1865,
+     "benign": 1560,
+     "listed": 305,
+     "prior_listed": 0.16353887399463807,
+     "groups": 1520,
+     "listed_year_min": 2020,
+     "listed_year_max": 2023
+    },
+    "dev": {
+     "n": 2820,
+     "benign": 2575,
+     "listed": 245,
+     "prior_listed": 0.08687943262411348,
+     "groups": 998,
+     "listed_year_min": 2023,
+     "listed_year_max": 2025
+    },
+    "final": {
+     "n": 1491,
+     "benign": 1250,
+     "listed": 241,
+     "prior_listed": 0.16163648558014757,
+     "groups": 949,
+     "listed_year_min": 2023,
+     "listed_year_max": 2025
+    },
+    "excluded": {
+     "n": 44,
+     "benign": 44,
+     "listed": 0,
+     "prior_listed": 0.0,
+     "groups": 13,
+     "listed_year_min": null,
+     "listed_year_max": null
+    }
+   },
+   "groups_in_more_than_one_role": 0,
+   "benign_sources": {
+    "fit": {
+     "tranco": 3088,
+     "tinnhiem_web": 2290,
+     "tranco_vn": 1318,
+     "tinnhiem_org": 977
+    },
+    "cal": {
+     "tranco": 1231,
+     "tinnhiem_web": 951,
+     "tranco_vn": 536,
+     "tinnhiem_org": 532
+    },
+    "sel": {
+     "tranco": 738,
+     "tinnhiem_web": 370,
+     "tranco_vn": 294,
+     "tinnhiem_org": 158
+    },
+    "dev": {
+     "tinnhiem_web": 1762,
+     "tranco": 472,
+     "tinnhiem_org": 173,
+     "tranco_vn": 168
+    },
+    "final": {
+     "tinnhiem_web": 464,
+     "tranco": 416,
+     "tinnhiem_org": 185,
+     "tranco_vn": 185
+    }
+   }
+  },
+  "seed5": {
+   "n_rows": 18911,
+   "roles": {
+    "fit": {
+     "n": 8390,
+     "benign": 7211,
+     "listed": 1179,
+     "prior_listed": 0.14052443384982122,
+     "groups": 6166,
+     "listed_year_min": 2020,
+     "listed_year_max": 2024
+    },
+    "cal": {
+     "n": 3802,
+     "benign": 3200,
+     "listed": 602,
+     "prior_listed": 0.15833771699105734,
+     "groups": 2559,
+     "listed_year_min": 2020,
+     "listed_year_max": 2024
+    },
+    "sel": {
+     "n": 2364,
+     "benign": 2072,
+     "listed": 292,
+     "prior_listed": 0.12351945854483926,
+     "groups": 1483,
+     "listed_year_min": 2020,
+     "listed_year_max": 2023
+    },
+    "dev": {
+     "n": 2820,
+     "benign": 2575,
+     "listed": 245,
+     "prior_listed": 0.08687943262411348,
+     "groups": 998,
+     "listed_year_min": 2023,
+     "listed_year_max": 2025
+    },
+    "final": {
+     "n": 1491,
+     "benign": 1250,
+     "listed": 241,
+     "prior_listed": 0.16163648558014757,
+     "groups": 949,
+     "listed_year_min": 2023,
+     "listed_year_max": 2025
+    },
+    "excluded": {
+     "n": 44,
+     "benign": 44,
+     "listed": 0,
+     "prior_listed": 0.0,
+     "groups": 13,
+     "listed_year_min": null,
+     "listed_year_max": null
+    }
+   },
+   "groups_in_more_than_one_role": 0,
+   "benign_sources": {
+    "fit": {
+     "tranco": 3114,
+     "tinnhiem_web": 1981,
+     "tranco_vn": 1273,
+     "tinnhiem_org": 843
+    },
+    "cal": {
+     "tranco": 1230,
+     "tinnhiem_web": 754,
+     "tinnhiem_org": 662,
+     "tranco_vn": 554
+    },
+    "sel": {
+     "tinnhiem_web": 876,
+     "tranco": 713,
+     "tranco_vn": 321,
+     "tinnhiem_org": 162
+    },
+    "dev": {
+     "tinnhiem_web": 1762,
+     "tranco": 472,
+     "tinnhiem_org": 173,
+     "tranco_vn": 168
+    },
+    "final": {
+     "tinnhiem_web": 464,
+     "tranco": 416,
+     "tinnhiem_org": 185,
+     "tranco_vn": 185
+    }
+   }
+  },
+  "seed6": {
+   "n_rows": 18911,
+   "roles": {
+    "fit": {
+     "n": 8208,
+     "benign": 6943,
+     "listed": 1265,
+     "prior_listed": 0.15411793372319688,
+     "groups": 6085,
+     "listed_year_min": 2020,
+     "listed_year_max": 2024
+    },
+    "cal": {
+     "n": 3944,
+     "benign": 3459,
+     "listed": 485,
+     "prior_listed": 0.12297160243407708,
+     "groups": 2607,
+     "listed_year_min": 2020,
+     "listed_year_max": 2023
+    },
+    "sel": {
+     "n": 2404,
+     "benign": 2081,
+     "listed": 323,
+     "prior_listed": 0.1343594009983361,
+     "groups": 1516,
+     "listed_year_min": 2020,
+     "listed_year_max": 2022
+    },
+    "dev": {
+     "n": 2820,
+     "benign": 2575,
+     "listed": 245,
+     "prior_listed": 0.08687943262411348,
+     "groups": 998,
+     "listed_year_min": 2023,
+     "listed_year_max": 2025
+    },
+    "final": {
+     "n": 1491,
+     "benign": 1250,
+     "listed": 241,
+     "prior_listed": 0.16163648558014757,
+     "groups": 949,
+     "listed_year_min": 2023,
+     "listed_year_max": 2025
+    },
+    "excluded": {
+     "n": 44,
+     "benign": 44,
+     "listed": 0,
+     "prior_listed": 0.0,
+     "groups": 13,
+     "listed_year_min": null,
+     "listed_year_max": null
+    }
+   },
+   "groups_in_more_than_one_role": 0,
+   "benign_sources": {
+    "fit": {
+     "tranco": 3025,
+     "tinnhiem_web": 1539,
+     "tranco_vn": 1262,
+     "tinnhiem_org": 1117
+    },
+    "cal": {
+     "tranco": 1286,
+     "tinnhiem_web": 1158,
+     "tranco_vn": 550,
+     "tinnhiem_org": 465
+    },
+    "sel": {
+     "tinnhiem_web": 914,
+     "tranco": 746,
+     "tranco_vn": 336,
+     "tinnhiem_org": 85
+    },
+    "dev": {
+     "tinnhiem_web": 1762,
+     "tranco": 472,
+     "tinnhiem_org": 173,
+     "tranco_vn": 168
+    },
+    "final": {
+     "tinnhiem_web": 464,
+     "tranco": 416,
+     "tinnhiem_org": 185,
+     "tranco_vn": 185
+    }
+   }
+  },
+  "seed7": {
+   "n_rows": 18911,
+   "roles": {
+    "fit": {
+     "n": 8542,
+     "benign": 7361,
+     "listed": 1181,
+     "prior_listed": 0.13825801919925076,
+     "groups": 6121,
+     "listed_year_min": 2020,
+     "listed_year_max": 2024
+    },
+    "cal": {
+     "n": 3739,
+     "benign": 3221,
+     "listed": 518,
+     "prior_listed": 0.13853971650173844,
+     "groups": 2533,
+     "listed_year_min": 2020,
+     "listed_year_max": 2023
+    },
+    "sel": {
+     "n": 2275,
+     "benign": 1901,
+     "listed": 374,
+     "prior_listed": 0.16439560439560438,
+     "groups": 1554,
+     "listed_year_min": 2020,
+     "listed_year_max": 2023
+    },
+    "dev": {
+     "n": 2820,
+     "benign": 2575,
+     "listed": 245,
+     "prior_listed": 0.08687943262411348,
+     "groups": 998,
+     "listed_year_min": 2023,
+     "listed_year_max": 2025
+    },
+    "final": {
+     "n": 1491,
+     "benign": 1250,
+     "listed": 241,
+     "prior_listed": 0.16163648558014757,
+     "groups": 949,
+     "listed_year_min": 2023,
+     "listed_year_max": 2025
+    },
+    "excluded": {
+     "n": 44,
+     "benign": 44,
+     "listed": 0,
+     "prior_listed": 0.0,
+     "groups": 13,
+     "listed_year_min": null,
+     "listed_year_max": null
+    }
+   },
+   "groups_in_more_than_one_role": 0,
+   "benign_sources": {
+    "fit": {
+     "tranco": 3003,
+     "tinnhiem_web": 1811,
+     "tranco_vn": 1333,
+     "tinnhiem_org": 1214
+    },
+    "cal": {
+     "tranco": 1271,
+     "tinnhiem_web": 1195,
+     "tranco_vn": 506,
+     "tinnhiem_org": 249
+    },
+    "sel": {
+     "tranco": 783,
+     "tinnhiem_web": 605,
+     "tranco_vn": 309,
+     "tinnhiem_org": 204
+    },
+    "dev": {
+     "tinnhiem_web": 1762,
+     "tranco": 472,
+     "tinnhiem_org": 173,
+     "tranco_vn": 168
+    },
+    "final": {
+     "tinnhiem_web": 464,
+     "tranco": 416,
+     "tinnhiem_org": 185,
+     "tranco_vn": 185
+    }
+   }
+  },
+  "seed8": {
+   "n_rows": 18911,
+   "roles": {
+    "fit": {
+     "n": 8785,
+     "benign": 7510,
+     "listed": 1275,
+     "prior_listed": 0.14513375071143997,
+     "groups": 6141,
+     "listed_year_min": 2020,
+     "listed_year_max": 2024
+    },
+    "cal": {
+     "n": 3828,
+     "benign": 3332,
+     "listed": 496,
+     "prior_listed": 0.12957157784743992,
+     "groups": 2528,
+     "listed_year_min": 2020,
+     "listed_year_max": 2023
+    },
+    "sel": {
+     "n": 1943,
+     "benign": 1641,
+     "listed": 302,
+     "prior_listed": 0.15542974781266083,
+     "groups": 1539,
+     "listed_year_min": 2020,
+     "listed_year_max": 2022
+    },
+    "dev": {
+     "n": 2820,
+     "benign": 2575,
+     "listed": 245,
+     "prior_listed": 0.08687943262411348,
+     "groups": 998,
+     "listed_year_min": 2023,
+     "listed_year_max": 2025
+    },
+    "final": {
+     "n": 1491,
+     "benign": 1250,
+     "listed": 241,
+     "prior_listed": 0.16163648558014757,
+     "groups": 949,
+     "listed_year_min": 2023,
+     "listed_year_max": 2025
+    },
+    "excluded": {
+     "n": 44,
+     "benign": 44,
+     "listed": 0,
+     "prior_listed": 0.0,
+     "groups": 13,
+     "listed_year_min": null,
+     "listed_year_max": null
+    }
+   },
+   "groups_in_more_than_one_role": 0,
+   "benign_sources": {
+    "fit": {
+     "tranco": 3080,
+     "tinnhiem_web": 2192,
+     "tranco_vn": 1267,
+     "tinnhiem_org": 971
+    },
+    "cal": {
+     "tranco": 1244,
+     "tinnhiem_web": 1113,
+     "tranco_vn": 525,
+     "tinnhiem_org": 450
+    },
+    "sel": {
+     "tranco": 733,
+     "tranco_vn": 356,
+     "tinnhiem_web": 306,
+     "tinnhiem_org": 246
+    },
+    "dev": {
+     "tinnhiem_web": 1762,
+     "tranco": 472,
+     "tinnhiem_org": 173,
+     "tranco_vn": 168
+    },
+    "final": {
+     "tinnhiem_web": 464,
+     "tranco": 416,
+     "tinnhiem_org": 185,
+     "tranco_vn": 185
+    }
+   }
+  },
+  "seed9": {
+   "n_rows": 18911,
+   "roles": {
+    "fit": {
+     "n": 8579,
+     "benign": 7311,
+     "listed": 1268,
+     "prior_listed": 0.1478027742161091,
+     "groups": 6200,
+     "listed_year_min": 2020,
+     "listed_year_max": 2024
+    },
+    "cal": {
+     "n": 3708,
+     "benign": 3169,
+     "listed": 539,
+     "prior_listed": 0.14536138079827401,
+     "groups": 2499,
+     "listed_year_min": 2020,
+     "listed_year_max": 2024
+    },
+    "sel": {
+     "n": 2269,
+     "benign": 2003,
+     "listed": 266,
+     "prior_listed": 0.11723226090788894,
+     "groups": 1509,
+     "listed_year_min": 2020,
+     "listed_year_max": 2022
+    },
+    "dev": {
+     "n": 2820,
+     "benign": 2575,
+     "listed": 245,
+     "prior_listed": 0.08687943262411348,
+     "groups": 998,
+     "listed_year_min": 2023,
+     "listed_year_max": 2025
+    },
+    "final": {
+     "n": 1491,
+     "benign": 1250,
+     "listed": 241,
+     "prior_listed": 0.16163648558014757,
+     "groups": 949,
+     "listed_year_min": 2023,
+     "listed_year_max": 2025
+    },
+    "excluded": {
+     "n": 44,
+     "benign": 44,
+     "listed": 0,
+     "prior_listed": 0.0,
+     "groups": 13,
+     "listed_year_min": null,
+     "listed_year_max": null
+    }
+   },
+   "groups_in_more_than_one_role": 0,
+   "benign_sources": {
+    "fit": {
+     "tranco": 3087,
+     "tinnhiem_web": 1849,
+     "tranco_vn": 1274,
+     "tinnhiem_org": 1101
+    },
+    "cal": {
+     "tranco": 1221,
+     "tinnhiem_web": 1069,
+     "tranco_vn": 536,
+     "tinnhiem_org": 343
+    },
+    "sel": {
+     "tranco": 749,
+     "tinnhiem_web": 693,
+     "tranco_vn": 338,
+     "tinnhiem_org": 223
+    },
+    "dev": {
+     "tinnhiem_web": 1762,
+     "tranco": 472,
+     "tinnhiem_org": 173,
+     "tranco_vn": 168
+    },
+    "final": {
+     "tinnhiem_web": 464,
+     "tranco": 416,
+     "tinnhiem_org": 185,
+     "tranco_vn": 185
+    }
+   }
+  }
+ }
+}

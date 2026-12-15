@@ -42,3 +42,4 @@ checkpoints/
 data/cache/
 logs/
 results/quicklook/
+results/**/_partial/
