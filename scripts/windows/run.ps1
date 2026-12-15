@@ -18,6 +18,11 @@
 #   p07c         P0.7c eps_hat multiplier calibration (input of A-012; no Eval-pool)
 #   p09/p09a     EXPLORATORY v3 (A-014): LS-PPI feasibility on GoEmotions / coverage simulation
 #   p11          EXPLORATORY v3 (A-015): two-tier guarantees on GoEmotions (--logits-dir PATH)
+#   p12          EXPLORATORY v4 (A-016 draft): PhishVN roles + partition audit (needs data\raw\phishvn)
+#   p13          EXPLORATORY v4: PhishVN Tier S/E on DEV rows only (add --bronze for the source-shift stress)
+#   p15          v4 (A-017): diagnostics - audit ablation, gold/silver, temporal control inside train+val (add --resume)
+#   p13b         v4: dry-run of the PhishVN freeze (add --confirm to write it)
+#   p14          v4: opens the PhishVN final rows ONCE (needs a pushed freeze; add --open-final)
 #   p10,p10b-d   EXPLORATORY v3 (A-014): LoRA-rank bridge on UIT-VSFC logits (needs --peft PATH)
 #   p07b         P0.7b pool-size sensitivity sweep
 #   freeze       P0.8  dry-run of the freeze (add --confirm to write it)
@@ -61,6 +66,11 @@ switch ($Task) {
     "p09"      { Invoke-Py (@("scripts\p09_lsppi_feasibility.py") + $Rest) }
     "p09a"     { Invoke-Py (@("scripts\p09a_lsppi_simulation.py") + $Rest) }
     "p11"      { Invoke-Py (@("scripts\p11_tiers_goemotions.py") + $Rest) }
+    "p12"      { Invoke-Py (@("scripts\p12_phishvn_prepare.py") + $Rest) }
+    "p13"      { Invoke-Py (@("scripts\p13_phishvn_tiers.py") + $Rest) }
+    "p15"      { Invoke-Py (@("scripts\p15_phishvn_diagnostics.py") + $Rest) }
+    "p13b"     { Invoke-Py (@("scripts\p13b_freeze_phishvn.py") + $Rest) }
+    "p14"      { Invoke-Py (@("scripts\p14_phishvn_final.py") + $Rest) }
     "p10"      { Invoke-Py (@("scripts\p10_lora_rank_bridge.py") + $Rest) }
     "p10b"     { Invoke-Py (@("scripts\p10b_rank_equivalence.py") + $Rest) }
     "p10c"     { Invoke-Py (@("scripts\p10c_positive_control.py") + $Rest) }

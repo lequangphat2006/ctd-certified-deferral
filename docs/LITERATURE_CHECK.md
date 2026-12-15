@@ -33,3 +33,27 @@ No existing paper provides **all** of the following simultaneously:
 5. **Cost-sensitive nonconformity score** that prioritizes high-risk classes.
 
 The closest works are SHIFT-JEV (certified abstention under shift) and the L2D-prevalence-shift paper (selective-risk bound under prevalence shift). CTD's novelty lies in combining the three-way policy, the cost-sensitive score, and the explicit shift-error budget (Lemma 1) into a single certified framework.
+
+## Added 2026-12-14 for the v4 (class-conditional / security) direction. ALL UNVERIFIED: the author must open and read each one.
+These are names recalled by the assistant, not search results. Verify authors, year, venue and content before citing; delete what cannot be found.
+| Candidate | Why to read |
+|---|---|
+| Vovk (2012) conditional validity of inductive conformal predictors | calibration-conditional (PAC) thresholds used in `mondrian_thresholds_pac` |
+| Vovk, Gammerman, Shafer (2005) Algorithmic Learning in a Random World | Mondrian / class-conditional conformal |
+| Sadinle, Lei, Wasserman (2019) least ambiguous set-valued classifiers with bounded error levels | per-class error bounds |
+| Ding et al. (2023) class-conditional conformal prediction with many classes | class-conditional conformal at scale |
+| Podkopaev, Ramdas (2021, arXiv 2103.03323) distribution-free uncertainty quantification for classification under label shift | label-shift conformal |
+| Barber et al. (2023) conformal prediction beyond exchangeability | what is left of the guarantee when exchangeability fails (this is the PhishVN failure) |
+| PhishVN dataset paper, Data in Brief, doi 10.1016/j.dib.2026.113195 | dataset, label audit, official split |
+Also search: conformal prediction under temporal drift / adaptive conformal inference; selective classification for phishing or URL filtering.
+STATUS stays PENDING; the novelty paragraph above is not valid for the v4 direction.
+
+## Added 2026-12-15 after the A-016 review (A-017). Still PENDING: the author must open and read each one.
+| Candidate | Status of the check | Why to read |
+|---|---|---|
+| Barbero, Pendlebury, Pierazzi, Cavallaro. Transcending TRANSCEND: Revisiting Malware Classification in the Presence of Concept Drift. IEEE S&P 2022 (arXiv 2010.03856) | existence, authors and venue seen in a web search on 2026-12-15; content not read | conformal rejection under concept drift in a security task: the closest prior work to the PhishVN failure; precursor Jordaney et al., USENIX Security 2017 |
+| Learn then Test (Angelopoulos, Bates, Candes, Jordan, Lei): the published version is reported by the reviewer as Annals of Applied Statistics 2025 | UNVERIFIED; the row above in the first table says ICML and must be corrected after checking | fix the venue |
+| A 2026 preprint on class-conditional coverage under joint input+label shift and how many target labels per class restore validity | reported by the reviewer, NOT found or checked by the assistant | basis of the "recalibrate with a few new labels" experiment |
+| A 2026 paper on phishing URL detection under temporal shift | reported by the reviewer, NOT found or checked by the assistant | prior work on the same data problem |
+| PhishVN dataset paper (gold = verified, silver = in process; `is_https` should not be used) | claim taken from the reviewer's reading | justifies the tier strata and the scheme removal; read the datasheet yourself |
+STATUS stays PENDING; VERIFIED_BY_AUTHOR stays no.
