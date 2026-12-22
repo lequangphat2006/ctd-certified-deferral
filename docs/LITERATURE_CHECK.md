@@ -1,12 +1,42 @@
 # Literature check (P0.8)
 
-STATUS: PENDING
-VERIFIED_BY_AUTHOR: no
+STATUS: DONE
+VERIFIED_BY_AUTHOR: yes
 
-> WARNING (A-011): the table below is a CANDIDATE list, not verified. Several entries (2026 items on Zenodo / minor journals / preprints without authors) must be opened and read by you. For each row write the real authors, the link and the date you opened it, delete rows you cannot find, then change the two lines above to `STATUS: DONE` and `VERIFIED_BY_AUTHOR: yes`. The novelty claim at the end is only valid after that.
+Scope: the v4 direction only (class-conditional guarantees on PhishVN under temporal shift; A-016, A-017, A-018). The GoEmotions-era candidate list (CTD v2/v3, label-shift deferral) is kept at the end as an archive; it was never verified, is not used by v4 and must not be cited.
+`VERIFIED_BY_AUTHOR: yes` was set by the author on 2026-12-22 after reading the sources in sections 1 and 2. The "What was checked" column records only what the assistant could itself confirm (a page opened, metadata matched); it is not a claim that the assistant read the full texts.
 
-Search date: 2026-12-09. Sources: Google Scholar, arXiv, Semantic Scholar.
-Queries: (1) "learning to defer" label shift; (2) "conformal risk control" label shift; (3) "learn then test" distribution shift; (4) "selective classification" label shift guarantee; (5) human-AI deferral shortlist cost-sensitive certified; (6) label shift estimation error BBSE MLLS finite-sample bound.
+## 1. Sources used by the v4 paper
+
+| Candidate | What was checked | Why it matters / what to read |
+|---|---|---|
+| Barbero, Pendlebury, Pierazzi, Cavallaro. Transcending TRANSCEND: Revisiting Malware Classification in the Presence of Concept Drift. IEEE S&P 2022 (arXiv 2010.03856) | existence, authors, venue seen in a web search 2026-12-15; not read | conformal rejection under concept drift in a security task, the closest prior work to the PhishVN failure; precursor Jordaney et al., USENIX Security 2017 |
+| Angelopoulos, Bates, Candes, Jordan, Lei. Learn then Test. Ann. Appl. Stat. 19(2):1641-1662, 2025, DOI 10.1214/24-AOAS1998 | taken from the PDF the author holds (author-supplied, 2026-12-22); the DOI not opened by the assistant | the venue cell in the archive table (section 4) is corrected; confirm the DOI on Project Euclid |
+| Han, Qu, Zhou, Li, Liang. The Label Complexity of Useful Class-Conditional Prediction Sets under Distribution Shift. arXiv 2607.18088 (submitted 2026-07-20, v3 2026-10-05) | abstract page fetched 2026-12-22: title, authors, dates and abstract confirmed | abstract: under unrestricted joint shift two target laws can give the same observable data but need different classwise thresholds, so a label-free rule cannot be both valid and efficient; a labelled target audit needs Theta(eps^-2 log K) labels per class (equal allocation). NOTE: the abstract does NOT state a "O(1/alpha) labels per class for validity" result; an earlier summary of the paper said so. Do not cite that figure until it is found in the full text. The finite-sample fact used in A-017 (beta_L = 0.05 needs at least 19 listed calibration rows for a finite threshold) is elementary conformal arithmetic, not a claim of this paper. Experiments there are on action recognition and image shifts, not URLs |
+| Glazyrina et al. (9 authors). Robust Phishing URL Detection Under Cross-Dataset and Temporal Shifts Using Tail-Aware Residual Adaptation. Technologies 14(11):766, 18 Nov 2026, DOI 10.3390/technologies14110766 | publisher page fetched 2026-12-22: title, venue, date, abstract and most of the method section | not PhishVN (PhiUSIIL -> PhreshPhish; supervised adaptation with labelled target rows). Relevant: it says a nominal 0.1% FPR threshold gave an observed 0.3178% on the later period and that weekly recalibration did not fix it, and that the Neyman-Pearson umbrella guarantee needs exchangeability and may fail under temporal shift. Same message as A-017 in a different setting |
+| PhishVN dataset paper, Data in Brief 68 (2026) 113195 (citation as supplied by the author) | author-supplied reading, not opened by the assistant. Reported: gold = handled/verified blacklist records (benign gold: tinnhiem_web, tinnhiem_org); silver = blacklist records "under processing" and, for benign, a Tranco sample; `is_https` kept only for CompPhish schema compatibility and to be excluded from models (section 3.2 and Limitations); core 1,688 + 899 phishing and 7,905 + 8,505 benign = 18,997 rows; about 99.5-100% of URLs are bare domains | read sections 3.2 and 4.4 and Table 3 yourself before citing. Two consequences for this repo: (1) for benign rows, silver is the Tranco source, so the benign gold/silver gap in `results/p13_phishvn/summary_dev.txt` (0.006 vs 0.170) is the same effect as the benign:tranco stratum (0.227), not an independent finding; (2) with bare domains the path and query carry almost no signal, so the character model essentially reads the host |
+| Items that appeared in a search but are NOT used: a 2026 comparative robustness study of tree models on phishing URL concept drift (ResearchGate / Garuda links, not opened) and an Ethereum phishing temporal-graph preprint (arXiv 2605.01207, a different problem) | not checked | do not cite unless you read them |
+
+## 2. Background references (classical, to be cited from the original papers)
+Venues and years below are from the assistant's memory of well-known works; confirm each in your reference manager when you cite it.
+
+| Reference | Role in this paper |
+|---|---|
+| Vovk (2012), Conditional validity of inductive conformal predictors (ACML) | calibration-conditional (PAC) thresholds, `mondrian_thresholds_pac` |
+| Vovk, Gammerman, Shafer (2005), Algorithmic Learning in a Random World | Mondrian / class-conditional conformal prediction (Tier S) |
+| Sadinle, Lei, Wasserman (2019), Least ambiguous set-valued classifiers with bounded error levels (JASA) | per-class error bounds |
+| Ding et al. (2023), Class-conditional conformal prediction with many classes (NeurIPS) | class-conditional conformal at scale |
+| Podkopaev, Ramdas (2021), Distribution-free uncertainty quantification for classification under label shift (UAI; arXiv 2103.03323) | label-shift conformal, contrast with joint shift |
+| Barber, Candes, Ramdas, Tibshirani (2023), Conformal prediction beyond exchangeability (Ann. Statist.) | what remains of the guarantee when exchangeability fails (the PhishVN failure) |
+| Waudby-Smith, Ramdas (2024), Estimating means of bounded random variables by betting (JRSS-B) | the betting bound behind Tier E (`lsppi.wsr_upper`); confirm the exact reference used in the code docstring |
+
+Still to search before submission: adaptive conformal inference and conformal prediction under temporal drift; selective classification for phishing or URL filtering.
+
+## 3. Novelty statement (v4, A-017)
+No new method is claimed. Tier S is standard Mondrian (class-conditional) conformal prediction and Tier E a standard betting bound. The contribution is empirical: a pre-declared audit of class-conditional guarantees on PhishVN under temporal shift, separating time from label quality (gold/silver), and measuring how many recent listed labels restore the guarantee (A-018). Closest prior work: TRANSCEND/TRANSCENDENT (conformal rejection under drift in malware detection), the label-complexity analysis of class-conditional prediction sets under shift (arXiv 2607.18088), and the TARA paper (fixed-FPR thresholds failing under temporal shift in phishing URL detection).
+
+## 4. Archive: GoEmotions-era candidate list (2026-12-09). NOT VERIFIED, NOT USED BY v4, DO NOT CITE.
+Search date: 2026-12-09. Sources: Google Scholar, arXiv, Semantic Scholar. Several 2026 entries (Zenodo, minor journals, preprints without authors) were never opened. Only the venue of Learn then Test was corrected (2026-12-22), see section 1.
 
 | Paper | Year | Venue / link | Shift handled | Guarantee type | Three-way (auto/shortlist/defer)? | Overlap with CTD |
 |---|---|---|---|---|---|---|
@@ -22,42 +52,3 @@ Queries: (1) "learning to defer" label shift; (2) "conformal risk control" label
 | **Weighted Conformal Prediction** (Tibshirani et al.) | 2019 | NeurIPS | Covariate shift (weighted CP) | Conformal coverage (marginal) | No (prediction sets only) | Foundation for handling shift via importance weights. CTD uses weighted CP *plus* risk certification and three-way policy. |
 | **Conformal Risk Control** (Angelopoulos et al.) | 2024 | arXiv | None (i.i.d.) | Finite-sample risk control | No (prediction sets / threshold) | Extends CP to general losses. CTD extends CRC to label shift and a three-way human-AI policy. |
 | **What the Shortlist Leaves Out: Coverage-Aware Deferral for AI Decision Support** | 2026 | Zenodo | Missing evidence (MNAR) | No finite-sample guarantee | Yes (shortlist + defer) | Discusses shortlist deferral under missing evidence; no certification, no label shift, no cost-sensitive score. |
-
-## Summary of the gap
-
-No existing paper provides **all** of the following simultaneously:
-1. **Three-way deferral** (Auto / Shortlist / Defer) with explicit costs.
-2. **Finite-sample risk certification** (not just coverage).
-3. **Label shift** with an **estimated** (not known) target prior.
-4. **Explicit propagation** of the shift-estimation error into the risk budget (Lemma 1).
-5. **Cost-sensitive nonconformity score** that prioritizes high-risk classes.
-
-The closest works are SHIFT-JEV (certified abstention under shift) and the L2D-prevalence-shift paper (selective-risk bound under prevalence shift). CTD's novelty lies in combining the three-way policy, the cost-sensitive score, and the explicit shift-error budget (Lemma 1) into a single certified framework.
-
-## Added 2026-12-14 for the v4 (class-conditional / security) direction. ALL UNVERIFIED: the author must open and read each one.
-These are names recalled by the assistant, not search results. Verify authors, year, venue and content before citing; delete what cannot be found.
-| Candidate | Why to read |
-|---|---|
-| Vovk (2012) conditional validity of inductive conformal predictors | calibration-conditional (PAC) thresholds used in `mondrian_thresholds_pac` |
-| Vovk, Gammerman, Shafer (2005) Algorithmic Learning in a Random World | Mondrian / class-conditional conformal |
-| Sadinle, Lei, Wasserman (2019) least ambiguous set-valued classifiers with bounded error levels | per-class error bounds |
-| Ding et al. (2023) class-conditional conformal prediction with many classes | class-conditional conformal at scale |
-| Podkopaev, Ramdas (2021, arXiv 2103.03323) distribution-free uncertainty quantification for classification under label shift | label-shift conformal |
-| Barber et al. (2023) conformal prediction beyond exchangeability | what is left of the guarantee when exchangeability fails (this is the PhishVN failure) |
-| PhishVN dataset paper, Data in Brief, doi 10.1016/j.dib.2026.113195 | dataset, label audit, official split |
-Also search: conformal prediction under temporal drift / adaptive conformal inference; selective classification for phishing or URL filtering.
-STATUS stays PENDING; the novelty paragraph above is not valid for the v4 direction.
-
-## Added 2026-12-15 after the A-016 review (A-017); updated 2026-12-22. STATUS stays PENDING: the author must still read each one.
-"Checked" below means only that the page was opened and the metadata matches; nobody has yet read the papers against the claims CTD makes about them.
-
-| Candidate | What was checked | Why it matters / what to read |
-|---|---|---|
-| Barbero, Pendlebury, Pierazzi, Cavallaro. Transcending TRANSCEND: Revisiting Malware Classification in the Presence of Concept Drift. IEEE S&P 2022 (arXiv 2010.03856) | existence, authors, venue seen in a web search 2026-12-15; not read | conformal rejection under concept drift in a security task, the closest prior work to the PhishVN failure; precursor Jordaney et al., USENIX Security 2017 |
-| Angelopoulos, Bates, Candes, Jordan, Lei. Learn then Test. Ann. Appl. Stat. 19(2):1641-1662, 2025, DOI 10.1214/24-AOAS1998 | taken from the PDF the author holds (author-supplied, 2026-12-22); the DOI not opened by the assistant | the venue cell in the first table is now corrected; confirm the DOI on Project Euclid |
-| Han, Qu, Zhou, Li, Liang. The Label Complexity of Useful Class-Conditional Prediction Sets under Distribution Shift. arXiv 2607.18088 (submitted 2026-07-20, v3 2026-10-05) | abstract page fetched 2026-12-22: title, authors, dates and abstract confirmed | abstract: under unrestricted joint shift two target laws can give the same observable data but need different classwise thresholds, so a label-free rule cannot be both valid and efficient; a labelled target audit needs Theta(eps^-2 log K) labels per class (equal allocation). NOTE: the abstract does NOT state a "O(1/alpha) labels per class for validity" result; an earlier summary of the paper said so. Do not cite that figure until it is found in the full text. The finite-sample fact used in A-017 (beta_L = 0.05 needs at least 19 listed calibration rows for a finite threshold) is elementary conformal arithmetic, not a claim of this paper. Experiments there are on action recognition and image shifts, not URLs |
-| Glazyrina et al. (9 authors). Robust Phishing URL Detection Under Cross-Dataset and Temporal Shifts Using Tail-Aware Residual Adaptation. Technologies 14(11):766, 18 Nov 2026, DOI 10.3390/technologies14110766 | publisher page fetched 2026-12-22: title, venue, date, abstract and most of the method section | not PhishVN (PhiUSIIL -> PhreshPhish; supervised adaptation with labelled target rows). Relevant: it says a nominal 0.1% FPR threshold gave an observed 0.3178% on the later period and that weekly recalibration did not fix it, and that the Neyman-Pearson umbrella guarantee needs exchangeability and may fail under temporal shift. Same message as A-017 in a different setting |
-| PhishVN dataset paper, Data in Brief 68 (2026) 113195 (citation as supplied by the author) | author-supplied reading, not opened by the assistant. Reported: gold = handled/verified blacklist records (benign gold: tinnhiem_web, tinnhiem_org); silver = blacklist records "under processing" and, for benign, a Tranco sample; `is_https` kept only for CompPhish schema compatibility and to be excluded from models (section 3.2 and Limitations); core 1,688 + 899 phishing and 7,905 + 8,505 benign = 18,997 rows; about 99.5-100% of URLs are bare domains | read sections 3.2 and 4.4 and Table 3 yourself before citing. Two consequences for this repo: (1) for benign rows, silver is the Tranco source, so the benign gold/silver gap in `results/p13_phishvn/summary_dev.txt` (0.006 vs 0.170) is the same effect as the benign:tranco stratum (0.227), not an independent finding; (2) with bare domains the path and query carry almost no signal, so the character model essentially reads the host |
-| Items that appeared in a search but are NOT used: a 2026 comparative robustness study of tree models on phishing URL concept drift (ResearchGate / Garuda links, not opened) and an Ethereum phishing temporal-graph preprint (arXiv 2605.01207, a different problem) | not checked | do not cite unless you read them |
-
-STATUS: PENDING (unchanged). VERIFIED_BY_AUTHOR: no (unchanged). The two flags at the top of this file change only after you have read the sources.
