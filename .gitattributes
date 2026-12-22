@@ -1,0 +1,6 @@
+splits/phishvn/roles.csv -text
+splits/phishvn/SHA256 -text
+results/p12_phishvn/** -text
+results/p13_phishvn/** -text
+results/p13_phishvn_A016_legacy/** -text
+results/p15_phishvn/** -text

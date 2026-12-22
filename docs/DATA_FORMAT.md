@@ -18,3 +18,9 @@ Raw data are not stored in this repository. `scripts/p01_check_data.py` and `scr
 
 `seedNN_eval.npz` (`logits_eval`, `y_eval`, `ids_eval`): Eval-pool, read only by Phase 2 after the freeze.
 `seedNN.meta.json`: dataset, model, seed, epochs, lr, split hash, git commit, accuracies, library versions, training time.
+
+## v4: score contract and roles file
+* `ScoreSet` (`src/ctd/contract.py`): `ids` (unique), `P` (n,K, rows sum to 1), `y` (labels, -1 unknown), `classes`, optional `role`, `group`, `meta`. Saved as `.npz` without pickle.
+* `splits/phishvn/roles.csv`: columns `id`, `official_split`, `role_s0 .. role_s9` with roles `fit|cal|sel|dev|final|excluded`. `dev`/`final` do not depend on the seed. Contains no URL text.
+* `splits/phishvn/SHA256`: hash of roles.csv, verified by p13, p13b and p14.
+

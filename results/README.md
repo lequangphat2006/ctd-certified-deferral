@@ -23,3 +23,12 @@ Synthetic smoke-test output goes to `smoke/` (git-ignored) and must never be rep
 * `p10/` LoRA-rank bridge on UIT-VSFC logits: `bridge_*.json`, `rank_equivalence.txt/json`, `positive_control_r8.*`, `iw_vs_lsppi_xlmr_r8.*`.
 All of these are post-hoc / exploratory (see AMENDMENTS A-014).
 * `p11/` two-tier guarantees on GoEmotions (A-015 draft): `tiers_goemotions*.json`, `summary_standard.txt`, `summary_pac0.1.txt`.
+
+## v4 (PhishVN, exploratory, A-016 draft)
+| Folder | Produced by | Contains | Final rows |
+|---|---|---|---|
+| `p12_phishvn/partition_audit.json` | `scripts/p12_phishvn_prepare.py` | counts per role, leakage check, roles.csv sha256 (no URL text) | not touched |
+| `p13_phishvn/` (`tiers_*.json`, `strata_*.json`, `diagnostics_*.json`, `summary_dev.txt`) | `scripts/p13_phishvn_tiers.py --bronze` | Tier S/E, baselines, strata, KS diagnostics on **dev** rows | closed |
+| `p14_phishvn/` | `scripts/p14_phishvn_final.py` | appears only after the one-time opening (`EVAL_LOG.json`) | opened once |
+Splits: `splits/phishvn/roles.csv` + `SHA256`. They change whenever the adapter code or the config changes: rerun p12 and compare the hash before any commit.
+
